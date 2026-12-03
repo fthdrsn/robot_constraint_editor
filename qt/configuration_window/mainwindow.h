@@ -29,9 +29,10 @@
 #include <QFile>
 #include <dqrobotics_extensions/robot_constraint_editor/robot_constraint_editor.hpp>
 #include <dqrobotics_extensions/robot_constraint_editor/vfi_configuration_file_yaml.hpp>
+#include <dqrobotics_extensions/robot_constraint_editor/vfi_configuration_file_v3.hpp>
 #include "open_constraint_file_dialog.h"
 #include <QPointer>
-
+#include <iostream>
 
 QT_BEGIN_NAMESPACE
 using namespace DQ_robotics_extensions;
@@ -52,12 +53,30 @@ public slots:
     void file_open_value_returned_from_dialog(QString file_path);
 private slots:
     void open_file_action_triggered();
+    void robot_entity_comboBox_changed(QString entity_name); //Triggered when user changes robot entity using respective comboBox
+    void environment_entity_comboBox_changed(QString entity_name); //Triggered when user changes environment entity using respective comboBox
+    void constraint_comboBox_changed(QString constraint_tag); //Triggered when user changes constraint tage using respective comboBox
+    void vfi_type_comboBox_changed(QString vfi_type); //Triggered when user changes vfi type using respective comboBox
 
+    void robot_entity_enable_toggled(bool checked); //Triggered when user toggles the enable checkbox for robot entity
+    void environment_entity_enable_toggled(bool checked); //Triggered when user toggles the enable checkbox for environment entity
+    void constraint_enable_toggled(bool checked); //Triggered when user toggles the enable checkbox for constraint
+    
 private:
     Ui::MainWindow *ui;
-    void _connect_signal_to_slots();
     QString constraint_file_filepath_;
-    std::shared_ptr<DQ_robotics_extensions::VFIConfigurationFileYaml> vfi_yaml_;
-    DQ_robotics_extensions::RobotConstraintEditor robot_constraint_editor_;
+    std::shared_ptr<VFIConfigurationFileYaml> vfi_yaml_;
+    RobotConstraintEditor robot_constraint_editor_;
+    VFIConfigurationFile::DOCUMENT_V3 config_document_; //Store the document object here to avoid reloading the file multiple times
+    QStringList robot_entity_names_;
+    QStringList environment_entity_names_;
+    
+    void _connect_signal_to_slots(); //Connects the signals to their corresponding slots.
+    void fill_comboboxes(); //Fills the comboboxes with the robot entities, environment entities and constraints from the loaded document.
+    const VFIConfigurationFile::DataV3* find_constraint(const QString& tag);
+
+    void print_constraint(const VFIConfigurationFile::DataV3& data);
+    void print_pose(const VFIConfigurationFile::POSE& pose);
+
 };
 
