@@ -75,6 +75,8 @@ private:
     void _connect_signal_to_slots(); //Connects the signals to their corresponding slots.
     void fill_comboboxes(); //Fills the comboboxes with the robot entities, environment entities and constraints from the loaded document.
     const VFIConfigurationFile::DataV3* find_constraint(const QString& tag);
+    const VFIConfigurationFile::ROBOT_ENTITY* find_robot_entity(const QString& name);
+    const VFIConfigurationFile::ENVIRONMENT_ENTITY* find_environment_entity(const QString& name);
     
 };
 

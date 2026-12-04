@@ -175,50 +175,51 @@ void MainWindow::fill_comboboxes()
 
 void MainWindow::robot_entity_comboBox_changed(QString entity_name)
 {   //User selected a robot entity from the comboobx
-    for(const auto& robot_entity : config_document_.robot_entities)
-    {   //Check the matching robot entity using name, since combobox stores names
-        if (QString::fromStdString(robot_entity.name) == entity_name)
-        {
-            ui->robot_entityInfoGroupBox->setVisible(true);
-            ui->robot_entity_name_lineEdit->setText(QString::fromStdString(robot_entity.name));
-            ui->robot_entity_robot_index_spinBox->setValue(robot_entity.robot_index);
-            ui->robot_entity_joint_index_spinBox->setValue(robot_entity.joint_index);
-            ui->robot_entity_translation_x_doubleSpinBox->setValue(robot_entity.offset.translation[0]);
-            ui->robot_entity_translation_y_doubleSpinBox->setValue(robot_entity.offset.translation[1]);
-            ui->robot_entity_translation_z_doubleSpinBox->setValue(robot_entity.offset.translation[2]);
-            ui->robot_entity_rotation_w_doubleSpinBox->setValue(robot_entity.offset.rotation[0]);
-            ui->robot_entity_rotation_x_doubleSpinBox->setValue(robot_entity.offset.rotation[1]);
-            ui->robot_entity_rotation_y_doubleSpinBox->setValue(robot_entity.offset.rotation[2]);
-            ui->robot_entity_rotation_z_doubleSpinBox->setValue(robot_entity.offset.rotation[3]);
-            ui->robot_entity_attached_direction_comboBox->setCurrentText(QString::fromStdString(robot_entity.attached_direction));
-            break;
-        }else if (entity_name == "Select a robot entity") {
-            ui->robot_entityInfoGroupBox->setVisible(false);
-        }
+    if (entity_name == "Select a robot entity") {
+        ui->robot_entityInfoGroupBox->setVisible(false);
+        return;
     }
+    const VFIConfigurationFile::ROBOT_ENTITY* robot_entity = find_robot_entity(entity_name);
+    if (!robot_entity) {
+        ui->robot_entityInfoGroupBox->setVisible(false);
+        return;
+    }
+    ui->robot_entityInfoGroupBox->setVisible(true);
+    ui->robot_entity_name_lineEdit->setText(QString::fromStdString(robot_entity->name));
+    ui->robot_entity_robot_index_spinBox->setValue(robot_entity->robot_index);
+    ui->robot_entity_joint_index_spinBox->setValue(robot_entity->joint_index);
+    ui->robot_entity_translation_x_doubleSpinBox->setValue(robot_entity->offset.translation[0]);
+    ui->robot_entity_translation_y_doubleSpinBox->setValue(robot_entity->offset.translation[1]);
+    ui->robot_entity_translation_z_doubleSpinBox->setValue(robot_entity->offset.translation[2]);
+    ui->robot_entity_rotation_w_doubleSpinBox->setValue(robot_entity->offset.rotation[0]);
+    ui->robot_entity_rotation_x_doubleSpinBox->setValue(robot_entity->offset.rotation[1]);
+    ui->robot_entity_rotation_y_doubleSpinBox->setValue(robot_entity->offset.rotation[2]);
+    ui->robot_entity_rotation_z_doubleSpinBox->setValue(robot_entity->offset.rotation[3]);
+    ui->robot_entity_attached_direction_comboBox->setCurrentText(QString::fromStdString(robot_entity->attached_direction));
 }
 
 void MainWindow::environment_entity_comboBox_changed(QString entity_name)
 {
-    for(const auto& environment_entity : config_document_.environment_entities)
-    {
-        if (QString::fromStdString(environment_entity.name) == entity_name)
-        {
-            ui->environment_entityInfoGroupBox->setVisible(true);
-            ui->environment_entity_name_lineEdit->setText(QString::fromStdString(environment_entity.name));
-            ui->environment_entity_translation_x_doubleSpinBox->setValue(environment_entity.pose.translation[0]);
-            ui->environment_entity_translation_y_doubleSpinBox->setValue(environment_entity.pose.translation[1]);
-            ui->environment_entity_translation_z_doubleSpinBox->setValue(environment_entity.pose.translation[2]);
-            ui->environment_entity_rotation_w_doubleSpinBox->setValue(environment_entity.pose.rotation[0]);
-            ui->environment_entity_rotation_x_doubleSpinBox->setValue(environment_entity.pose.rotation[1]);
-            ui->environment_entity_rotation_y_doubleSpinBox->setValue(environment_entity.pose.rotation[2]);
-            ui->environment_entity_rotation_z_doubleSpinBox->setValue(environment_entity.pose.rotation[3]);
-            ui->environment_entity_attached_direction_comboBox->setCurrentText(QString::fromStdString(environment_entity.attached_direction));
-            break;
-        }else if (entity_name == "Select an environment entity") {
-            ui->environment_entityInfoGroupBox->setVisible(false);
-        }
+    if (entity_name == "Select an environment entity") {
+        ui->environment_entityInfoGroupBox->setVisible(false);
+        return;
     }
+    const VFIConfigurationFile::ENVIRONMENT_ENTITY* environment_entity = find_environment_entity(entity_name);
+    if (!environment_entity) {
+        ui->environment_entityInfoGroupBox->setVisible(false);
+        return;
+    }
+    ui->environment_entityInfoGroupBox->setVisible(true);
+    ui->environment_entity_name_lineEdit->setText(QString::fromStdString(environment_entity->name));
+    ui->environment_entity_translation_x_doubleSpinBox->setValue(environment_entity->pose.translation[0]);
+    ui->environment_entity_translation_y_doubleSpinBox->setValue(environment_entity->pose.translation[1]);
+    ui->environment_entity_translation_z_doubleSpinBox->setValue(environment_entity->pose.translation[2]);
+    ui->environment_entity_rotation_w_doubleSpinBox->setValue(environment_entity->pose.rotation[0]);
+    ui->environment_entity_rotation_x_doubleSpinBox->setValue(environment_entity->pose.rotation[1]);
+    ui->environment_entity_rotation_y_doubleSpinBox->setValue(environment_entity->pose.rotation[2]);
+    ui->environment_entity_rotation_z_doubleSpinBox->setValue(environment_entity->pose.rotation[3]);
+    ui->environment_entity_attached_direction_comboBox->setCurrentText(QString::fromStdString(environment_entity->attached_direction));
+      
 }
 
 void MainWindow::constraint_comboBox_changed(QString constraint_tag)
@@ -317,6 +318,29 @@ const VFIConfigurationFile::DataV3* MainWindow::find_constraint(const QString& t
     return nullptr; // Return nullptr if no matching constraint is found
 }
 
+const VFIConfigurationFile::ROBOT_ENTITY* MainWindow::find_robot_entity(const QString& name)
+{
+    for (const auto& entity : config_document_.robot_entities)
+    {
+        if (QString::fromStdString(entity.name) == name)
+        {
+            return &entity;
+        }
+    }
+    return nullptr; 
+}
+
+const VFIConfigurationFile::ENVIRONMENT_ENTITY* MainWindow::find_environment_entity(const QString& name)
+{
+    for (const auto& entity : config_document_.environment_entities)
+    {
+        if (QString::fromStdString(entity.name) == name)
+        {
+            return &entity;
+        }
+    }
+    return nullptr; // Return nullptr if no matching environment entity is found
+}
 
 /**
  * @brief MainWindow::open_file_action_triggered is a QT slot which responds to the action of the user opening a new file
