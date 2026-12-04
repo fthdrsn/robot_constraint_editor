@@ -70,13 +70,11 @@ private:
     VFIConfigurationFile::DOCUMENT_V3 config_document_; //Store the document object here to avoid reloading the file multiple times
     QStringList robot_entity_names_;
     QStringList environment_entity_names_;
+    QStringList constraint_tags_;
     
     void _connect_signal_to_slots(); //Connects the signals to their corresponding slots.
     void fill_comboboxes(); //Fills the comboboxes with the robot entities, environment entities and constraints from the loaded document.
     const VFIConfigurationFile::DataV3* find_constraint(const QString& tag);
-
-    void print_constraint(const VFIConfigurationFile::DataV3& data);
-    void print_pose(const VFIConfigurationFile::POSE& pose);
-
+    
 };
 

@@ -34,10 +34,10 @@ namespace {
     const QStringList ATTACHED_DIRECTIONS = {"i_", "j_", "k_", "-i_", "-j_", "-k_"};
     const QStringList VFI_TYPES = {"ENVIRONMENT_TO_ROBOT", "ROBOT_TO_ROBOT"};
      
-    QStringList get_tags(const VFIConfigurationFile::DOCUMENT_V3& document)
+    QStringList constraint_tags(const std::vector<VFIConfigurationFile::DataV3>& vfi_array)
     {
         QStringList result;
-        for (const auto& data : document.vfi_array)
+        for (const auto& data : vfi_array)
             result.push_back(QString::fromStdString(std::visit([](const auto& arg) { return arg.tag; }, data)));
         return result;
     }
@@ -123,74 +123,38 @@ void MainWindow::file_open_value_returned_from_dialog(QString file_path)
     config_document_ = robot_constraint_editor_.get_document();
     robot_entity_names_ = entity_names(config_document_.robot_entities); //Get the robot entity names as QStringList
     environment_entity_names_ = entity_names(config_document_.environment_entities); //Get the environment entity names as QStringList
+    constraint_tags_ = constraint_tags(config_document_.vfi_array); //Get the constraint tags as QStringList
+
     //A file is loaded, so show VFI group panel and fill the comboboxes
     ui->vfi_group_panel_GroupBox->setVisible(true);
     fill_comboboxes(); //Fills the comboboxes with the robot entities, environment entities and 
     //constraints from the loaded document.
-    
-    // for (const auto& vfi : config_document.vfi_array)
-    //     print_constraint(vfi);
-    // for (const auto& robot_entity : config_document.robot_entities)
-    //     {
-    //     std::cout<< "Robot Entity: " << robot_entity.name << std::endl;
-    //     std::cout<< "Robot Index: " << robot_entity.robot_index << std::endl;
-    //     std::cout<< "Joint Index: " << robot_entity.joint_index << std::endl;
-    //     std::cout<< "Attached Direction: " << robot_entity.attached_direction << std::endl;
-    //     std::cout<< "Offset Pose: " << std::endl;
-    //     print_pose(robot_entity.offset);
-    //     }
-    // for (const auto& environment_entity : config_document.environment_entities)
-    //    {
-    //     std::cout<< "Environment Entity: " << environment_entity.name << std::endl;
-    //     std::cout<< "Attached Direction: " << environment_entity.attached_direction << std::endl;
-    //     print_pose(environment_entity.pose);
-    // }
-
-    // std::cout << "Robot: " << config_document.robots.at(0).name
-    //           << " (" << config_document.robots.at(0).dim_configuration << " joints)" << std::endl;
-    // for (const auto& entity : config_document.environment_entities)
-    //     std::cout << "Environment entity: " << entity.name << std::endl;
-    // for (const auto& entity : config_document.robot_entities)
-    //     std::cout << "Robot entity: " << entity.name << " (joint " << entity.joint_index << ")" << std::endl;
-    // std::cout << "Number of VFIs: " << config_document.vfi_array.size() << std::endl;
-    // for (const auto& entity : config_document.environment_entities)
-    //     std::cout << "VFI: " << entity.name << std::endl;
 }
 
 void MainWindow::fill_comboboxes()
 {
     //Fill combobox for the robot entities
     ui->robot_entity_comboBox->clear();
-    ui->robot_entity_comboBox->addItem("Select a robot entity");
-    for (const auto& robot_entity : config_document_.robot_entities)
-    {
-        ui->robot_entity_comboBox->addItem(QString::fromStdString(robot_entity.name));
-    }
 
+    ui->robot_entity_comboBox->addItem("Select a robot entity");
+    ui->robot_entity_comboBox->addItems(robot_entity_names_);
+    
     ui->robot_entity_attached_direction_comboBox->clear();
     ui->robot_entity_attached_direction_comboBox->addItems(ATTACHED_DIRECTIONS);
     
     //Fill combobox for the environment entities
     ui->environment_entity_comboBox->clear();
     ui->environment_entity_comboBox->addItem("Select an environment entity");
-    for (const auto& environment_entity : config_document_.environment_entities)
-    {
-        ui->environment_entity_comboBox->addItem(QString::fromStdString(environment_entity.name));
-    }
+    ui->environment_entity_comboBox->addItems(environment_entity_names_);
+
     ui->environment_entity_attached_direction_comboBox->clear();
     ui->environment_entity_attached_direction_comboBox->addItems(ATTACHED_DIRECTIONS);
     
     //Fill combobox for the constraints
     ui->constraint_comboBox->clear();
     ui->constraint_comboBox->addItem("Select a constraint");
-    for (const auto& vfi : config_document_.vfi_array)
-    {
-        // Use std::visit to access the tag of the VFIConfigurationFile::DataV3 variant
-        // vfi.tag or any other attributes cannot be accessed directly because vfi is a std::variant
-        std::visit([&](const auto& arg) {
-            ui->constraint_comboBox->addItem(QString::fromStdString(arg.tag));
-        }, vfi);
-    }
+    ui->constraint_comboBox->addItems(constraint_tags_);
+
 
     //Fill combobox for the VFI types
     ui->constraint_vfi_type_comboBox->clear();
@@ -207,8 +171,6 @@ void MainWindow::fill_comboboxes()
 
     ui->constraint_second_primitive_type_comboBox->clear();
     ui->constraint_second_primitive_type_comboBox->addItems(PRIMITIVE_TYPES);
-
-
 }
 
 void MainWindow::robot_entity_comboBox_changed(QString entity_name)
@@ -275,9 +237,6 @@ void MainWindow::constraint_comboBox_changed(QString constraint_tag)
     }
 
     std::visit([&](const auto& arg) {
-
-            if (QString::fromStdString(arg.tag) == constraint_tag)
-            {
                 ui->constraint_info_GroupBox->setVisible(true);
                 ui->constraint_tag_lineEdit->setText(QString::fromStdString(arg.tag));
                 ui->constraint_vfi_type_comboBox->setCurrentText(QString::fromStdString(arg.vfi_type));
@@ -285,9 +244,8 @@ void MainWindow::constraint_comboBox_changed(QString constraint_tag)
                 ui->constraint_safe_distance_doubleSpinBox->setValue(arg.safe_distance);
                 ui->constraint_buffer_doubleSpinBox->setValue(arg.buffer);
                 ui->constraint_direction_comboBox->setCurrentText(QString::fromStdString(arg.direction));
-            } 
-
         }, *vfi_ptr);
+
         ui->constraint_first_entity_comboBox->clear();
         ui->constraint_second_entity_comboBox->clear();
         //Next, check which variant type the vfi is and fill the corresponding fields in the GUI.
@@ -335,15 +293,15 @@ void MainWindow::vfi_type_comboBox_changed(QString vfi_type){
 
 void MainWindow::robot_entity_enable_toggled(bool checked)
 {
-    ui->robot_entity_contentQWidget->setEnabled(checked);
+    ui->robot_entityInfoGroupBox->setEnabled(checked);
 }
 void MainWindow::environment_entity_enable_toggled(bool checked)
 {
-    ui->environment_entity_contentQWidget->setEnabled(checked);
+    ui->environment_entityInfoGroupBox->setEnabled(checked);
 }
 void MainWindow::constraint_enable_toggled(bool checked)
 {
-    ui->constraint_contentQWidget->setEnabled(checked);
+    ui->constraint_info_GroupBox->setEnabled(checked);
 }
 
 const VFIConfigurationFile::DataV3* MainWindow::find_constraint(const QString& tag)
@@ -359,40 +317,6 @@ const VFIConfigurationFile::DataV3* MainWindow::find_constraint(const QString& t
     return nullptr; // Return nullptr if no matching constraint is found
 }
 
-void MainWindow::print_constraint(const VFIConfigurationFile::DataV3& data){
-    
-    //Print shared data fields
-    const VFIConfigurationFile::BASE_DATA& base=std::visit([](const auto& arg)->const VFIConfigurationFile::BASE_DATA& {return arg;}, data);
-    std::cout << "VFI Tag: " << base.tag << std::endl;
-    std::cout << "VFI Type: " << base.vfi_type << std::endl;
-    std::cout << "VFI Gain: " << base.vfi_gain << std::endl;
-    std::cout << "VFI Safe Distance: " << base.safe_distance << std::endl;
-    std::cout << "VFI Buffer: " << base.buffer << std::endl;
-    std::cout << "VFI Direction: " << base.direction << std::endl;
-    if (const auto* c=std::get_if<VFIConfigurationFile::ENVIRONMENT_TO_ROBOT_DATA_V3>(&data)) {
-
-        std::cout << "VFI Environment Entity: " << c->entity_environment[0]<< std::endl;
-        std::cout << "VFI Robot Entity: " << c->entity_robot[0]<< std::endl;
-        std::cout << "VFI Environment Entity Primitive Type: " << c->entity_environment_primitive_type<< std::endl;
-        std::cout << "VFI Robot Entity Primitive Type: " << c->entity_robot_primitive_type<< std::endl;
-       
-    } else if (const auto* c=std::get_if<VFIConfigurationFile::ROBOT_TO_ROBOT_DATA_V3>(&data)) {
-        std::cout << "VFI Entity One " << c->entity_one[0]<< std::endl;
-        std::cout << "VFI Entity Two: " << c->entity_two[0]<< std::endl;
-        std::cout << "VFI entity_one_primitive_type;: " << c->entity_one_primitive_type<< std::endl;
-        std::cout << "VFI entity_two_primitive_type;: " << c->entity_two_primitive_type<< std::endl;
-        
-    } else {
-        std::cerr << "Unknown VFI data type." << std::endl;
-    }
-}
-
-void MainWindow::print_pose(const VFIConfigurationFile::POSE& pose){
-        std::cout << "Translation: [" << pose.translation[0] << ", " << pose.translation[1] << ", " << pose.translation[2] << "]" << std::endl;
-        std::cout << "Rotation: [" << pose.rotation[0] << ", " << pose.rotation[1] << ", " << pose.rotation[2] << "]" << std::endl;
-
-}
-    
 
 /**
  * @brief MainWindow::open_file_action_triggered is a QT slot which responds to the action of the user opening a new file

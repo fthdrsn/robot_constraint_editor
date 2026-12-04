@@ -24,6 +24,7 @@ set(PROJECT_SOURCES
         open_constraint_file_dialog.h
         open_constraint_file_dialog.cpp
         open_constraint_file_dialog.ui
+        resources.qrc
 )
 
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)

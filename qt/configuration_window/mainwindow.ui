@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>985</width>
-    <height>712</height>
+    <width>1072</width>
+    <height>1080</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -36,670 +36,764 @@
    <widget class="QGroupBox" name="vfi_group_panel_GroupBox">
     <property name="geometry">
      <rect>
-      <x>0</x>
+      <x>10</x>
       <y>50</y>
-      <width>971</width>
-      <height>821</height>
+      <width>909</width>
+      <height>760</height>
      </rect>
     </property>
     <property name="title">
      <string>VFI Group Panel</string>
     </property>
-    <widget class="QGroupBox" name="robot_entityGroupBox">
-     <property name="geometry">
-      <rect>
-       <x>0</x>
-       <y>50</y>
-       <width>301</width>
-       <height>321</height>
-      </rect>
-     </property>
-     <property name="title">
-      <string>Robot Entities</string>
-     </property>
-     <widget class="QLabel" name="robot_entityLabel">
-      <property name="geometry">
-       <rect>
-        <x>12</x>
-        <y>32</y>
-        <width>90</width>
-        <height>17</height>
-       </rect>
-      </property>
-      <property name="text">
-       <string>Robot entity:</string>
-      </property>
-     </widget>
-     <widget class="QComboBox" name="robot_entity_comboBox">
-      <property name="geometry">
-       <rect>
-        <x>108</x>
-        <y>32</y>
-        <width>121</width>
-        <height>25</height>
-       </rect>
-      </property>
-     </widget>
-     <widget class="QGroupBox" name="robot_entityInfoGroupBox">
-      <property name="geometry">
-       <rect>
-        <x>2</x>
-        <y>63</y>
-        <width>301</width>
-        <height>221</height>
-       </rect>
-      </property>
-      <property name="title">
-       <string>Entity Info</string>
-      </property>
-      <widget class="QWidget" name="robot_entity_labelQWidget" native="true">
-       <property name="geometry">
-        <rect>
-         <x>-10</x>
-         <y>30</y>
-         <width>111</width>
-         <height>191</height>
-        </rect>
-       </property>
-       <layout class="QVBoxLayout" name="verticalLayout_2">
-        <item>
-         <widget class="QLabel" name="robot_entityNameLabel">
-          <property name="text">
-           <string>Name:</string>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QLabel" name="robot_entityNameLabel_2">
-          <property name="text">
-           <string>Robot Index:</string>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QLabel" name="robot_entityNameLabel_3">
-          <property name="text">
-           <string>Joint Index:</string>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QLabel" name="robot_entityNameLabel_4">
-          <property name="text">
-           <string>Translation:</string>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QLabel" name="robot_entityNameLabel_5">
-          <property name="text">
-           <string>Rotation:</string>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QLabel" name="robot_entityNameLabel_6">
-          <property name="text">
-           <string>Attached Dir:</string>
-          </property>
-         </widget>
-        </item>
-       </layout>
-      </widget>
-      <widget class="QWidget" name="robot_entity_contentQWidget" native="true">
-       <property name="geometry">
-        <rect>
-         <x>100</x>
-         <y>30</y>
-         <width>201</width>
-         <height>201</height>
-        </rect>
-       </property>
-       <widget class="QComboBox" name="robot_entity_attached_direction_comboBox">
-        <property name="geometry">
-         <rect>
-          <x>0</x>
-          <y>160</y>
-          <width>101</width>
-          <height>25</height>
-         </rect>
-        </property>
-       </widget>
-       <widget class="QLineEdit" name="robot_entity_name_lineEdit">
-        <property name="enabled">
-         <bool>true</bool>
-        </property>
-        <property name="geometry">
-         <rect>
-          <x>9</x>
-          <y>9</y>
-          <width>101</width>
-          <height>25</height>
-         </rect>
-        </property>
-        <property name="text">
-         <string/>
-        </property>
-        <property name="readOnly">
-         <bool>false</bool>
-        </property>
-       </widget>
-       <widget class="QSpinBox" name="robot_entity_robot_index_spinBox">
-        <property name="geometry">
-         <rect>
-          <x>0</x>
-          <y>40</y>
-          <width>101</width>
-          <height>26</height>
-         </rect>
-        </property>
-       </widget>
-       <widget class="QSpinBox" name="robot_entity_joint_index_spinBox">
-        <property name="geometry">
-         <rect>
-          <x>0</x>
-          <y>70</y>
-          <width>101</width>
-          <height>26</height>
-         </rect>
-        </property>
-       </widget>
-       <widget class="QDoubleSpinBox" name="robot_entity_translation_y_doubleSpinBox">
-        <property name="geometry">
-         <rect>
-          <x>50</x>
-          <y>100</y>
-          <width>51</width>
-          <height>26</height>
-         </rect>
-        </property>
-       </widget>
-       <widget class="QDoubleSpinBox" name="robot_entity_translation_x_doubleSpinBox">
-        <property name="geometry">
-         <rect>
-          <x>0</x>
-          <y>100</y>
-          <width>51</width>
-          <height>26</height>
-         </rect>
-        </property>
-       </widget>
-       <widget class="QDoubleSpinBox" name="robot_entity_translation_z_doubleSpinBox">
-        <property name="geometry">
-         <rect>
-          <x>100</x>
-          <y>100</y>
-          <width>51</width>
-          <height>26</height>
-         </rect>
-        </property>
-       </widget>
-       <widget class="QDoubleSpinBox" name="robot_entity_rotation_w_doubleSpinBox">
-        <property name="geometry">
-         <rect>
-          <x>0</x>
-          <y>130</y>
-          <width>51</width>
-          <height>26</height>
-         </rect>
-        </property>
-       </widget>
-       <widget class="QDoubleSpinBox" name="robot_entity_rotation_z_doubleSpinBox">
-        <property name="geometry">
-         <rect>
-          <x>150</x>
-          <y>130</y>
-          <width>51</width>
-          <height>26</height>
-         </rect>
-        </property>
-       </widget>
-       <widget class="QDoubleSpinBox" name="robot_entity_rotation_x_doubleSpinBox">
-        <property name="geometry">
-         <rect>
-          <x>50</x>
-          <y>130</y>
-          <width>51</width>
-          <height>26</height>
-         </rect>
-        </property>
-       </widget>
-       <widget class="QDoubleSpinBox" name="robot_entity_rotation_y_doubleSpinBox">
-        <property name="geometry">
-         <rect>
-          <x>100</x>
-          <y>130</y>
-          <width>51</width>
-          <height>26</height>
-         </rect>
-        </property>
-       </widget>
-      </widget>
-     </widget>
-     <widget class="QCheckBox" name="robot_entity_enable_checkBox">
-      <property name="geometry">
-       <rect>
-        <x>0</x>
-        <y>290</y>
-        <width>123</width>
-        <height>23</height>
-       </rect>
-      </property>
-      <property name="text">
-       <string>Enable editing</string>
-      </property>
-     </widget>
-    </widget>
-    <widget class="QGroupBox" name="environment_entityGroupBox">
-     <property name="geometry">
-      <rect>
-       <x>310</x>
-       <y>50</y>
-       <width>361</width>
-       <height>284</height>
-      </rect>
-     </property>
-     <property name="title">
-      <string>Environment Entities</string>
-     </property>
-     <widget class="QGroupBox" name="environment_entityInfoGroupBox">
-      <property name="geometry">
-       <rect>
-        <x>12</x>
-        <y>63</y>
-        <width>331</width>
-        <height>180</height>
-       </rect>
-      </property>
-      <property name="title">
-       <string>Entity Info</string>
-      </property>
-      <widget class="QWidget" name="environment_entity_labelQWidget" native="true">
-       <property name="geometry">
-        <rect>
-         <x>12</x>
-         <y>32</y>
-         <width>108</width>
-         <height>104</height>
-        </rect>
-       </property>
+    <layout class="QHBoxLayout" name="horizontalLayout_5">
+     <item>
+      <widget class="QWidget" name="entities_QWidget" native="true">
        <layout class="QVBoxLayout" name="verticalLayout_3">
+        <property name="spacing">
+         <number>4</number>
+        </property>
+        <property name="leftMargin">
+         <number>0</number>
+        </property>
+        <property name="topMargin">
+         <number>0</number>
+        </property>
+        <property name="rightMargin">
+         <number>0</number>
+        </property>
+        <property name="bottomMargin">
+         <number>0</number>
+        </property>
         <item>
-         <widget class="QLabel" name="environment_entityNameLabel_19">
-          <property name="text">
-           <string>Name:</string>
+         <widget class="QGroupBox" name="robot_entityGroupBox">
+          <property name="title">
+           <string>Robot Entities</string>
           </property>
+          <layout class="QVBoxLayout" name="verticalLayout">
+           <item>
+            <widget class="QWidget" name="robot_entity_selectionQWidget" native="true">
+             <layout class="QFormLayout" name="formLayout_3">
+              <property name="horizontalSpacing">
+               <number>4</number>
+              </property>
+              <property name="verticalSpacing">
+               <number>4</number>
+              </property>
+              <property name="leftMargin">
+               <number>0</number>
+              </property>
+              <property name="topMargin">
+               <number>0</number>
+              </property>
+              <property name="rightMargin">
+               <number>0</number>
+              </property>
+              <property name="bottomMargin">
+               <number>0</number>
+              </property>
+              <item row="0" column="0">
+               <widget class="QLabel" name="robot_entityLabel">
+                <property name="sizePolicy">
+                 <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+                  <horstretch>0</horstretch>
+                  <verstretch>0</verstretch>
+                 </sizepolicy>
+                </property>
+                <property name="text">
+                 <string>Robot entity:</string>
+                </property>
+               </widget>
+              </item>
+              <item row="0" column="1">
+               <widget class="QComboBox" name="robot_entity_comboBox"/>
+              </item>
+             </layout>
+            </widget>
+           </item>
+           <item>
+            <widget class="QCheckBox" name="robot_entity_enable_checkBox">
+             <property name="text">
+              <string>Enable editing</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QGroupBox" name="robot_entityInfoGroupBox">
+             <property name="title">
+              <string>Entity Info</string>
+             </property>
+             <layout class="QFormLayout" name="formLayout_2">
+              <property name="fieldGrowthPolicy">
+               <enum>QFormLayout::AllNonFixedFieldsGrow</enum>
+              </property>
+              <property name="verticalSpacing">
+               <number>6</number>
+              </property>
+              <item row="0" column="0">
+               <widget class="QLabel" name="robot_entityNameLabel">
+                <property name="text">
+                 <string>Name:</string>
+                </property>
+               </widget>
+              </item>
+              <item row="0" column="1">
+               <widget class="QLineEdit" name="robot_entity_name_lineEdit">
+                <property name="enabled">
+                 <bool>true</bool>
+                </property>
+                <property name="text">
+                 <string/>
+                </property>
+                <property name="readOnly">
+                 <bool>false</bool>
+                </property>
+               </widget>
+              </item>
+              <item row="1" column="0">
+               <widget class="QLabel" name="robot_entityNameLabel_2">
+                <property name="text">
+                 <string>Robot Index:</string>
+                </property>
+               </widget>
+              </item>
+              <item row="1" column="1">
+               <widget class="QSpinBox" name="robot_entity_robot_index_spinBox"/>
+              </item>
+              <item row="2" column="0">
+               <widget class="QLabel" name="robot_entityNameLabel_3">
+                <property name="text">
+                 <string>Joint Index:</string>
+                </property>
+               </widget>
+              </item>
+              <item row="2" column="1">
+               <widget class="QSpinBox" name="robot_entity_joint_index_spinBox"/>
+              </item>
+              <item row="3" column="0">
+               <widget class="QLabel" name="robot_entityNameLabel_4">
+                <property name="text">
+                 <string>Translation:</string>
+                </property>
+               </widget>
+              </item>
+              <item row="3" column="1">
+               <widget class="QWidget" name="robot_entity_translationQWidget" native="true">
+                <layout class="QHBoxLayout" name="horizontalLayout_2">
+                 <property name="spacing">
+                  <number>4</number>
+                 </property>
+                 <property name="leftMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="topMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="rightMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="bottomMargin">
+                  <number>0</number>
+                 </property>
+                 <item>
+                  <widget class="QDoubleSpinBox" name="robot_entity_translation_x_doubleSpinBox">
+                   <property name="sizePolicy">
+                    <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+                     <horstretch>0</horstretch>
+                     <verstretch>0</verstretch>
+                    </sizepolicy>
+                   </property>
+                   <property name="prefix">
+                    <string>x: </string>
+                   </property>
+                   <property name="decimals">
+                    <number>3</number>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QDoubleSpinBox" name="robot_entity_translation_y_doubleSpinBox">
+                   <property name="sizePolicy">
+                    <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+                     <horstretch>0</horstretch>
+                     <verstretch>0</verstretch>
+                    </sizepolicy>
+                   </property>
+                   <property name="prefix">
+                    <string>y: </string>
+                   </property>
+                   <property name="decimals">
+                    <number>3</number>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QDoubleSpinBox" name="robot_entity_translation_z_doubleSpinBox">
+                   <property name="sizePolicy">
+                    <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+                     <horstretch>0</horstretch>
+                     <verstretch>0</verstretch>
+                    </sizepolicy>
+                   </property>
+                   <property name="prefix">
+                    <string>z: </string>
+                   </property>
+                   <property name="decimals">
+                    <number>3</number>
+                   </property>
+                  </widget>
+                 </item>
+                </layout>
+               </widget>
+              </item>
+              <item row="4" column="0">
+               <widget class="QLabel" name="robot_entityNameLabel_5">
+                <property name="text">
+                 <string>Rotation:</string>
+                </property>
+               </widget>
+              </item>
+              <item row="4" column="1">
+               <widget class="QWidget" name="robot_entity_rotationQWidget" native="true">
+                <layout class="QHBoxLayout" name="horizontalLayout">
+                 <property name="spacing">
+                  <number>4</number>
+                 </property>
+                 <property name="leftMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="topMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="rightMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="bottomMargin">
+                  <number>0</number>
+                 </property>
+                 <item>
+                  <widget class="QDoubleSpinBox" name="robot_entity_rotation_w_doubleSpinBox">
+                   <property name="sizePolicy">
+                    <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+                     <horstretch>0</horstretch>
+                     <verstretch>0</verstretch>
+                    </sizepolicy>
+                   </property>
+                   <property name="prefix">
+                    <string>w: </string>
+                   </property>
+                   <property name="decimals">
+                    <number>3</number>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QDoubleSpinBox" name="robot_entity_rotation_y_doubleSpinBox">
+                   <property name="sizePolicy">
+                    <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+                     <horstretch>0</horstretch>
+                     <verstretch>0</verstretch>
+                    </sizepolicy>
+                   </property>
+                   <property name="prefix">
+                    <string>x: </string>
+                   </property>
+                   <property name="decimals">
+                    <number>3</number>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QDoubleSpinBox" name="robot_entity_rotation_x_doubleSpinBox">
+                   <property name="sizePolicy">
+                    <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+                     <horstretch>0</horstretch>
+                     <verstretch>0</verstretch>
+                    </sizepolicy>
+                   </property>
+                   <property name="prefix">
+                    <string>y: </string>
+                   </property>
+                   <property name="decimals">
+                    <number>3</number>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QDoubleSpinBox" name="robot_entity_rotation_z_doubleSpinBox">
+                   <property name="sizePolicy">
+                    <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+                     <horstretch>0</horstretch>
+                     <verstretch>0</verstretch>
+                    </sizepolicy>
+                   </property>
+                   <property name="prefix">
+                    <string>z: </string>
+                   </property>
+                   <property name="decimals">
+                    <number>3</number>
+                   </property>
+                  </widget>
+                 </item>
+                </layout>
+               </widget>
+              </item>
+              <item row="5" column="0">
+               <widget class="QLabel" name="robot_entityNameLabel_6">
+                <property name="text">
+                 <string>Attached Dir:</string>
+                </property>
+               </widget>
+              </item>
+              <item row="5" column="1">
+               <widget class="QComboBox" name="robot_entity_attached_direction_comboBox"/>
+              </item>
+             </layout>
+            </widget>
+           </item>
+           <item>
+            <spacer name="verticalSpacer">
+             <property name="orientation">
+              <enum>Qt::Vertical</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>20</width>
+               <height>40</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+          </layout>
          </widget>
         </item>
         <item>
-         <widget class="QLabel" name="environment_entityNameLabel_21">
-          <property name="text">
-           <string>Translation:</string>
+         <widget class="QGroupBox" name="environment_entityGroupBox">
+          <property name="title">
+           <string>Environment Entities</string>
           </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QLabel" name="environment_entityNameLabel_22">
-          <property name="text">
-           <string>Rotation:</string>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QLabel" name="environment_entityNameLabel_23">
-          <property name="text">
-           <string>Attached Dir:</string>
-          </property>
+          <layout class="QVBoxLayout" name="verticalLayout_2">
+           <item>
+            <widget class="QWidget" name="environment_entity_selectionQWidget" native="true">
+             <layout class="QFormLayout" name="formLayout_5">
+              <property name="leftMargin">
+               <number>0</number>
+              </property>
+              <property name="topMargin">
+               <number>0</number>
+              </property>
+              <property name="rightMargin">
+               <number>0</number>
+              </property>
+              <property name="bottomMargin">
+               <number>0</number>
+              </property>
+              <item row="0" column="0">
+               <widget class="QLabel" name="environment_entityLabel">
+                <property name="text">
+                 <string>Environment entity:</string>
+                </property>
+               </widget>
+              </item>
+              <item row="0" column="1">
+               <widget class="QComboBox" name="environment_entity_comboBox"/>
+              </item>
+             </layout>
+            </widget>
+           </item>
+           <item>
+            <widget class="QCheckBox" name="environment_entity_enable_checkBox">
+             <property name="text">
+              <string>Enable editing</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QGroupBox" name="environment_entityInfoGroupBox">
+             <property name="title">
+              <string>Entity Info</string>
+             </property>
+             <layout class="QFormLayout" name="formLayout_4">
+              <item row="0" column="0">
+               <widget class="QLabel" name="environment_entityNameLabel_19">
+                <property name="text">
+                 <string>Name:</string>
+                </property>
+               </widget>
+              </item>
+              <item row="0" column="1">
+               <widget class="QLineEdit" name="environment_entity_name_lineEdit">
+                <property name="text">
+                 <string/>
+                </property>
+                <property name="readOnly">
+                 <bool>false</bool>
+                </property>
+               </widget>
+              </item>
+              <item row="1" column="0">
+               <widget class="QLabel" name="environment_entityNameLabel_21">
+                <property name="text">
+                 <string>Translation:</string>
+                </property>
+               </widget>
+              </item>
+              <item row="1" column="1">
+               <widget class="QWidget" name="environment_entity_translationQWidget" native="true">
+                <layout class="QHBoxLayout" name="horizontalLayout_3">
+                 <property name="spacing">
+                  <number>4</number>
+                 </property>
+                 <property name="leftMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="topMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="rightMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="bottomMargin">
+                  <number>0</number>
+                 </property>
+                 <item>
+                  <widget class="QDoubleSpinBox" name="environment_entity_translation_x_doubleSpinBox">
+                   <property name="prefix">
+                    <string>x: </string>
+                   </property>
+                   <property name="decimals">
+                    <number>3</number>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QDoubleSpinBox" name="environment_entity_translation_y_doubleSpinBox">
+                   <property name="prefix">
+                    <string>y: </string>
+                   </property>
+                   <property name="decimals">
+                    <number>3</number>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QDoubleSpinBox" name="environment_entity_translation_z_doubleSpinBox">
+                   <property name="prefix">
+                    <string>z: </string>
+                   </property>
+                   <property name="decimals">
+                    <number>3</number>
+                   </property>
+                  </widget>
+                 </item>
+                </layout>
+               </widget>
+              </item>
+              <item row="2" column="0">
+               <widget class="QLabel" name="environment_entityNameLabel_22">
+                <property name="text">
+                 <string>Rotation:</string>
+                </property>
+               </widget>
+              </item>
+              <item row="2" column="1">
+               <widget class="QWidget" name="robot_entity_rotationQWidget_2" native="true">
+                <layout class="QHBoxLayout" name="horizontalLayout_4">
+                 <property name="spacing">
+                  <number>4</number>
+                 </property>
+                 <property name="leftMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="topMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="rightMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="bottomMargin">
+                  <number>0</number>
+                 </property>
+                 <item>
+                  <widget class="QDoubleSpinBox" name="environment_entity_rotation_w_doubleSpinBox">
+                   <property name="prefix">
+                    <string>w: </string>
+                   </property>
+                   <property name="decimals">
+                    <number>3</number>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QDoubleSpinBox" name="environment_entity_rotation_x_doubleSpinBox">
+                   <property name="prefix">
+                    <string>x: </string>
+                   </property>
+                   <property name="decimals">
+                    <number>3</number>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QDoubleSpinBox" name="environment_entity_rotation_y_doubleSpinBox">
+                   <property name="prefix">
+                    <string>y: </string>
+                   </property>
+                   <property name="decimals">
+                    <number>3</number>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QDoubleSpinBox" name="environment_entity_rotation_z_doubleSpinBox">
+                   <property name="prefix">
+                    <string>z: </string>
+                   </property>
+                   <property name="decimals">
+                    <number>3</number>
+                   </property>
+                  </widget>
+                 </item>
+                </layout>
+               </widget>
+              </item>
+              <item row="3" column="0">
+               <widget class="QLabel" name="environment_entityNameLabel_23">
+                <property name="text">
+                 <string>Attached Dir:</string>
+                </property>
+               </widget>
+              </item>
+              <item row="3" column="1">
+               <widget class="QComboBox" name="environment_entity_attached_direction_comboBox"/>
+              </item>
+             </layout>
+            </widget>
+           </item>
+           <item>
+            <spacer name="verticalSpacer_2">
+             <property name="orientation">
+              <enum>Qt::Vertical</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>20</width>
+               <height>40</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+          </layout>
          </widget>
         </item>
        </layout>
       </widget>
-      <widget class="QWidget" name="environment_entity_contentQWidget" native="true">
-       <property name="geometry">
-        <rect>
-         <x>126</x>
-         <y>32</y>
-         <width>211</width>
-         <height>101</height>
-        </rect>
-       </property>
-       <widget class="QComboBox" name="environment_entity_attached_direction_comboBox">
-        <property name="geometry">
-         <rect>
-          <x>0</x>
-          <y>80</y>
-          <width>131</width>
-          <height>16</height>
-         </rect>
-        </property>
-       </widget>
-       <widget class="QLineEdit" name="environment_entity_name_lineEdit">
-        <property name="geometry">
-         <rect>
-          <x>9</x>
-          <y>9</y>
-          <width>131</width>
-          <height>16</height>
-         </rect>
-        </property>
-        <property name="text">
-         <string/>
-        </property>
-        <property name="readOnly">
-         <bool>false</bool>
-        </property>
-       </widget>
-       <widget class="QDoubleSpinBox" name="environment_entity_translation_z_doubleSpinBox">
-        <property name="geometry">
-         <rect>
-          <x>110</x>
-          <y>30</y>
-          <width>51</width>
-          <height>16</height>
-         </rect>
-        </property>
-       </widget>
-       <widget class="QDoubleSpinBox" name="environment_entity_translation_y_doubleSpinBox">
-        <property name="geometry">
-         <rect>
-          <x>60</x>
-          <y>30</y>
-          <width>51</width>
-          <height>16</height>
-         </rect>
-        </property>
-       </widget>
-       <widget class="QDoubleSpinBox" name="environment_entity_translation_x_doubleSpinBox">
-        <property name="geometry">
-         <rect>
-          <x>9</x>
-          <y>30</y>
-          <width>51</width>
-          <height>16</height>
-         </rect>
-        </property>
-       </widget>
-       <widget class="QDoubleSpinBox" name="environment_entity_rotation_y_doubleSpinBox">
-        <property name="geometry">
-         <rect>
-          <x>100</x>
-          <y>50</y>
-          <width>51</width>
-          <height>26</height>
-         </rect>
-        </property>
-       </widget>
-       <widget class="QDoubleSpinBox" name="environment_entity_rotation_w_doubleSpinBox">
-        <property name="geometry">
-         <rect>
-          <x>0</x>
-          <y>50</y>
-          <width>51</width>
-          <height>26</height>
-         </rect>
-        </property>
-       </widget>
-       <widget class="QDoubleSpinBox" name="environment_entity_rotation_z_doubleSpinBox">
-        <property name="geometry">
-         <rect>
-          <x>150</x>
-          <y>50</y>
-          <width>51</width>
-          <height>26</height>
-         </rect>
-        </property>
-       </widget>
-       <widget class="QDoubleSpinBox" name="environment_entity_rotation_x_doubleSpinBox">
-        <property name="geometry">
-         <rect>
-          <x>50</x>
-          <y>50</y>
-          <width>51</width>
-          <height>26</height>
-         </rect>
-        </property>
-       </widget>
-      </widget>
-     </widget>
-     <widget class="QCheckBox" name="environment_entity_enable_checkBox">
-      <property name="geometry">
-       <rect>
-        <x>12</x>
-        <y>249</y>
-        <width>123</width>
-        <height>23</height>
-       </rect>
-      </property>
-      <property name="text">
-       <string>Enable editing</string>
-      </property>
-     </widget>
-     <widget class="QLabel" name="environment_entityLabel">
-      <property name="geometry">
-       <rect>
-        <x>12</x>
-        <y>32</y>
-        <width>135</width>
-        <height>17</height>
-       </rect>
-      </property>
-      <property name="text">
-       <string>Environment entity:</string>
-      </property>
-     </widget>
-     <widget class="QComboBox" name="environment_entity_comboBox">
-      <property name="geometry">
-       <rect>
-        <x>170</x>
-        <y>30</y>
-        <width>73</width>
-        <height>25</height>
-       </rect>
-      </property>
-     </widget>
-    </widget>
-    <widget class="QGroupBox" name="constraint_GroupBox">
-     <property name="geometry">
-      <rect>
-       <x>0</x>
-       <y>370</y>
-       <width>341</width>
-       <height>341</height>
-      </rect>
-     </property>
-     <property name="title">
-      <string>Constraints</string>
-     </property>
-     <widget class="QLabel" name="constraint_label">
-      <property name="geometry">
-       <rect>
-        <x>20</x>
-        <y>30</y>
-        <width>75</width>
-        <height>17</height>
-       </rect>
-      </property>
-      <property name="text">
-       <string>Constraint:</string>
-      </property>
-     </widget>
-     <widget class="QComboBox" name="constraint_comboBox">
-      <property name="geometry">
-       <rect>
-        <x>141</x>
-        <y>32</y>
-        <width>121</width>
-        <height>25</height>
-       </rect>
-      </property>
-     </widget>
-     <widget class="QGroupBox" name="constraint_info_GroupBox">
-      <property name="geometry">
-       <rect>
-        <x>20</x>
-        <y>60</y>
-        <width>317</width>
-        <height>251</height>
-       </rect>
-      </property>
-      <property name="title">
-       <string>Constraint Info</string>
-      </property>
-      <widget class="QWidget" name="constraint_labelQWidget" native="true">
-       <property name="geometry">
-        <rect>
-         <x>0</x>
-         <y>20</y>
-         <width>172</width>
-         <height>231</height>
-        </rect>
+     </item>
+     <item>
+      <widget class="QGroupBox" name="constraint_GroupBox">
+       <property name="title">
+        <string>Constraints</string>
        </property>
        <layout class="QVBoxLayout" name="verticalLayout_4">
         <item>
-         <widget class="QLabel" name="constraint_entityNameLabel_19">
+         <widget class="QWidget" name="constraint_selectionQWidget" native="true">
+          <layout class="QFormLayout" name="formLayout_6">
+           <property name="leftMargin">
+            <number>0</number>
+           </property>
+           <property name="topMargin">
+            <number>0</number>
+           </property>
+           <property name="rightMargin">
+            <number>0</number>
+           </property>
+           <item row="0" column="0">
+            <widget class="QLabel" name="constraint_label">
+             <property name="text">
+              <string>Constraint:</string>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="1">
+            <widget class="QComboBox" name="constraint_comboBox"/>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item>
+         <widget class="QCheckBox" name="constraint_enable_checkBox">
           <property name="text">
-           <string>Tag:</string>
+           <string>Enable editing</string>
           </property>
          </widget>
         </item>
         <item>
-         <widget class="QLabel" name="constraint_entityNameLabel_20">
-          <property name="text">
-           <string>VFI Type:</string>
+         <widget class="QGroupBox" name="constraint_info_GroupBox">
+          <property name="title">
+           <string>Constraint Info</string>
           </property>
+          <layout class="QFormLayout" name="formLayout">
+           <item row="0" column="0">
+            <widget class="QLabel" name="constraint_entityNameLabel_19">
+             <property name="text">
+              <string>Tag:</string>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="1">
+            <widget class="QLineEdit" name="constraint_tag_lineEdit">
+             <property name="readOnly">
+              <bool>false</bool>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="0">
+            <widget class="QLabel" name="constraint_entityNameLabel_20">
+             <property name="text">
+              <string>VFI Type:</string>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="1">
+            <widget class="QComboBox" name="constraint_vfi_type_comboBox"/>
+           </item>
+           <item row="2" column="0">
+            <widget class="QLabel" name="constraint_entityNameLabel_21">
+             <property name="text">
+              <string>First Entity:</string>
+             </property>
+            </widget>
+           </item>
+           <item row="2" column="1">
+            <widget class="QComboBox" name="constraint_first_entity_comboBox"/>
+           </item>
+           <item row="3" column="0">
+            <widget class="QLabel" name="constraint_entityNameLabel_22">
+             <property name="text">
+              <string>Second Entity:</string>
+             </property>
+            </widget>
+           </item>
+           <item row="3" column="1">
+            <widget class="QComboBox" name="constraint_second_entity_comboBox"/>
+           </item>
+           <item row="4" column="0">
+            <widget class="QLabel" name="constraint_entityNameLabel_23">
+             <property name="text">
+              <string>First Primitive Type:</string>
+             </property>
+            </widget>
+           </item>
+           <item row="4" column="1">
+            <widget class="QComboBox" name="constraint_first_primitive_type_comboBox"/>
+           </item>
+           <item row="5" column="0">
+            <widget class="QLabel" name="constraint_entityNameLabel_24">
+             <property name="text">
+              <string>Second Primitive Type:</string>
+             </property>
+            </widget>
+           </item>
+           <item row="5" column="1">
+            <widget class="QComboBox" name="constraint_second_primitive_type_comboBox"/>
+           </item>
+           <item row="6" column="0">
+            <widget class="QLabel" name="constraint_entityNameLabel_25">
+             <property name="text">
+              <string>Safe Distance:</string>
+             </property>
+            </widget>
+           </item>
+           <item row="6" column="1">
+            <widget class="QDoubleSpinBox" name="constraint_safe_distance_doubleSpinBox">
+             <property name="decimals">
+              <number>4</number>
+             </property>
+            </widget>
+           </item>
+           <item row="7" column="0">
+            <widget class="QLabel" name="constraint_entityNameLabel_26">
+             <property name="text">
+              <string>Buffer:</string>
+             </property>
+            </widget>
+           </item>
+           <item row="7" column="1">
+            <widget class="QDoubleSpinBox" name="constraint_buffer_doubleSpinBox">
+             <property name="decimals">
+              <number>4</number>
+             </property>
+            </widget>
+           </item>
+           <item row="8" column="0">
+            <widget class="QLabel" name="constraint_entityNameLabel_27">
+             <property name="text">
+              <string>Gain:</string>
+             </property>
+            </widget>
+           </item>
+           <item row="8" column="1">
+            <widget class="QDoubleSpinBox" name="constraint_gain_doubleSpinBox">
+             <property name="decimals">
+              <number>4</number>
+             </property>
+            </widget>
+           </item>
+           <item row="9" column="0">
+            <widget class="QLabel" name="constraint_entityNameLabel_28">
+             <property name="text">
+              <string>Direction:</string>
+             </property>
+            </widget>
+           </item>
+           <item row="9" column="1">
+            <widget class="QComboBox" name="constraint_direction_comboBox"/>
+           </item>
+          </layout>
          </widget>
         </item>
         <item>
-         <widget class="QLabel" name="constraint_entityNameLabel_21">
-          <property name="text">
-           <string>First Entity:</string>
+         <spacer name="verticalSpacer_3">
+          <property name="orientation">
+           <enum>Qt::Vertical</enum>
           </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QLabel" name="constraint_entityNameLabel_22">
-          <property name="text">
-           <string>Second Entity:</string>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>20</width>
+            <height>40</height>
+           </size>
           </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QLabel" name="constraint_entityNameLabel_23">
-          <property name="text">
-           <string>First Primitive Type:</string>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QLabel" name="constraint_entityNameLabel_24">
-          <property name="text">
-           <string>Second Primitive Type:</string>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QLabel" name="constraint_entityNameLabel_25">
-          <property name="text">
-           <string>Safe Distance:</string>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QLabel" name="constraint_entityNameLabel_26">
-          <property name="text">
-           <string>Buffer:</string>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QLabel" name="constraint_entityNameLabel_27">
-          <property name="text">
-           <string>Gain:</string>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QLabel" name="constraint_entityNameLabel_28">
-          <property name="text">
-           <string>Direction:</string>
-          </property>
-         </widget>
+         </spacer>
         </item>
        </layout>
       </widget>
-      <widget class="QWidget" name="constraint_contentQWidget" native="true">
-       <property name="geometry">
-        <rect>
-         <x>170</x>
-         <y>20</y>
-         <width>141</width>
-         <height>231</height>
-        </rect>
+     </item>
+     <item>
+      <spacer name="horizontalSpacer">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
        </property>
-       <layout class="QFormLayout" name="formLayout">
-        <item row="0" column="0">
-         <widget class="QLineEdit" name="constraint_tag_lineEdit">
-          <property name="readOnly">
-           <bool>false</bool>
-          </property>
-         </widget>
-        </item>
-        <item row="1" column="0">
-         <widget class="QComboBox" name="constraint_vfi_type_comboBox"/>
-        </item>
-        <item row="2" column="0">
-         <widget class="QComboBox" name="constraint_first_entity_comboBox"/>
-        </item>
-        <item row="3" column="0">
-         <widget class="QComboBox" name="constraint_second_entity_comboBox"/>
-        </item>
-        <item row="4" column="0">
-         <widget class="QComboBox" name="constraint_first_primitive_type_comboBox"/>
-        </item>
-        <item row="5" column="0">
-         <widget class="QComboBox" name="constraint_second_primitive_type_comboBox"/>
-        </item>
-        <item row="6" column="0">
-         <widget class="QDoubleSpinBox" name="constraint_safe_distance_doubleSpinBox">
-          <property name="decimals">
-           <number>4</number>
-          </property>
-         </widget>
-        </item>
-        <item row="7" column="0">
-         <widget class="QDoubleSpinBox" name="constraint_buffer_doubleSpinBox">
-          <property name="decimals">
-           <number>4</number>
-          </property>
-         </widget>
-        </item>
-        <item row="9" column="0">
-         <widget class="QComboBox" name="constraint_direction_comboBox"/>
-        </item>
-        <item row="8" column="0">
-         <widget class="QDoubleSpinBox" name="constraint_gain_doubleSpinBox">
-          <property name="decimals">
-           <number>4</number>
-          </property>
-         </widget>
-        </item>
-       </layout>
-      </widget>
-     </widget>
-     <widget class="QCheckBox" name="constraint_enable_checkBox">
-      <property name="geometry">
-       <rect>
-        <x>20</x>
-        <y>310</y>
-        <width>123</width>
-        <height>23</height>
-       </rect>
-      </property>
-      <property name="text">
-       <string>Enable editing</string>
-      </property>
-     </widget>
-    </widget>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>40</width>
+         <height>20</height>
+        </size>
+       </property>
+      </spacer>
+     </item>
+    </layout>
+   </widget>
+   <widget class="QLabel" name="logo_label">
+    <property name="geometry">
+     <rect>
+      <x>410</x>
+      <y>0</y>
+      <width>141</width>
+      <height>61</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string/>
+    </property>
    </widget>
   </widget>
   <widget class="QToolBar" name="toolBar">
@@ -758,6 +852,8 @@
    </property>
   </action>
  </widget>
- <resources/>
+ <resources>
+  <include location="resources.qrc"/>
+ </resources>
  <connections/>
 </ui>
