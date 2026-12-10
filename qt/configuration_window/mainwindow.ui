@@ -38,8 +38,8 @@
      <rect>
       <x>10</x>
       <y>50</y>
-      <width>909</width>
-      <height>760</height>
+      <width>1051</width>
+      <height>911</height>
      </rect>
     </property>
     <property name="title">
@@ -351,6 +351,41 @@
             </widget>
            </item>
            <item>
+            <widget class="QWidget" name="robot_entity_replace_deleteQwidget" native="true">
+             <layout class="QHBoxLayout" name="horizontalLayout_6">
+              <property name="spacing">
+               <number>40</number>
+              </property>
+              <property name="leftMargin">
+               <number>0</number>
+              </property>
+              <property name="topMargin">
+               <number>0</number>
+              </property>
+              <property name="rightMargin">
+               <number>0</number>
+              </property>
+              <property name="bottomMargin">
+               <number>0</number>
+              </property>
+              <item>
+               <widget class="QPushButton" name="robot_entity_replaceQPushButton">
+                <property name="text">
+                 <string>Replace</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QPushButton" name="robot_entity_deleteQPushButton">
+                <property name="text">
+                 <string>Delete</string>
+                </property>
+               </widget>
+              </item>
+             </layout>
+            </widget>
+           </item>
+           <item>
             <spacer name="verticalSpacer">
              <property name="orientation">
               <enum>Qt::Vertical</enum>
@@ -570,6 +605,41 @@
             </widget>
            </item>
            <item>
+            <widget class="QWidget" name="environment_entity_replace_deleteQwidget" native="true">
+             <layout class="QHBoxLayout" name="horizontalLayout_7">
+              <property name="spacing">
+               <number>40</number>
+              </property>
+              <property name="leftMargin">
+               <number>0</number>
+              </property>
+              <property name="topMargin">
+               <number>0</number>
+              </property>
+              <property name="rightMargin">
+               <number>0</number>
+              </property>
+              <property name="bottomMargin">
+               <number>0</number>
+              </property>
+              <item>
+               <widget class="QPushButton" name="environment_entity_replaceQPushButton">
+                <property name="text">
+                 <string>Replace</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QPushButton" name="environment_entity_deleteQPushButton">
+                <property name="text">
+                 <string>Delete</string>
+                </property>
+               </widget>
+              </item>
+             </layout>
+            </widget>
+           </item>
+           <item>
             <spacer name="verticalSpacer_2">
              <property name="orientation">
               <enum>Qt::Vertical</enum>
@@ -747,6 +817,41 @@
            </item>
            <item row="9" column="1">
             <widget class="QComboBox" name="constraint_direction_comboBox"/>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item>
+         <widget class="QWidget" name="constraint_replace_deleteQwidget" native="true">
+          <layout class="QHBoxLayout" name="horizontalLayout_8">
+           <property name="spacing">
+            <number>40</number>
+           </property>
+           <property name="leftMargin">
+            <number>0</number>
+           </property>
+           <property name="topMargin">
+            <number>0</number>
+           </property>
+           <property name="rightMargin">
+            <number>0</number>
+           </property>
+           <property name="bottomMargin">
+            <number>0</number>
+           </property>
+           <item>
+            <widget class="QPushButton" name="constraint_replaceQPushButton">
+             <property name="text">
+              <string>Replace</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="constraint_deleteQPushButton">
+             <property name="text">
+              <string>Delete</string>
+             </property>
+            </widget>
            </item>
           </layout>
          </widget>

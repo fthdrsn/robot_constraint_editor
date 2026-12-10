@@ -33,6 +33,7 @@
 #include "open_constraint_file_dialog.h"
 #include <QPointer>
 #include <iostream>
+#include <QMessageBox>
 
 QT_BEGIN_NAMESPACE
 using namespace DQ_robotics_extensions;
@@ -61,6 +62,13 @@ private slots:
     void robot_entity_enable_toggled(bool checked); //Triggered when user toggles the enable checkbox for robot entity
     void environment_entity_enable_toggled(bool checked); //Triggered when user toggles the enable checkbox for environment entity
     void constraint_enable_toggled(bool checked); //Triggered when user toggles the enable checkbox for constraint
+
+    void robot_entity_replace_button_clicked(); //Triggered when user clicks the replace button for robot entity
+    void robot_entity_delete_button_clicked(); //Triggered when user clicks the delete button for robot entity
+    void environment_entity_replace_button_clicked(); //Triggered when user clicks the replace button for environment entity
+    void environment_entity_delete_button_clicked(); //Triggered when user clicks the delete button for environment entity
+    void constraint_replace_button_clicked(); //Triggered when user clicks the replace button for constraint
+    void constraint_delete_button_clicked(); //Triggered when user clicks the delete button for constraint
     
 private:
     Ui::MainWindow *ui;
@@ -74,6 +82,7 @@ private:
     
     void _connect_signal_to_slots(); //Connects the signals to their corresponding slots.
     void fill_comboboxes(); //Fills the comboboxes with the robot entities, environment entities and constraints from the loaded document.
+    void refresh_config_file(); //Refreshes data whenever a change is saved by user in the GUI.
     const VFIConfigurationFile::DataV3* find_constraint(const QString& tag);
     const VFIConfigurationFile::ROBOT_ENTITY* find_robot_entity(const QString& name);
     const VFIConfigurationFile::ENVIRONMENT_ENTITY* find_environment_entity(const QString& name);

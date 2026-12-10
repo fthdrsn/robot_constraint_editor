@@ -67,6 +67,11 @@ MainWindow::MainWindow(QWidget *parent)
     ui->setupUi(this);
     //Do not show the VFI group panel until a valid file is loaded
     ui->vfi_group_panel_GroupBox->setVisible(false);
+    ui->robot_entity_enable_checkBox->setVisible(false);
+    ui->robot_entity_enable_checkBox->setChecked(false);
+    ui->environment_entity_enable_checkBox->setVisible(false);
+    ui->environment_entity_enable_checkBox->setChecked(false);
+    ui->constraint_enable_checkBox->setVisible(false);
     //Disable the content of the robot entity, environment entity and constraint group boxes until the user enables them
     robot_entity_enable_toggled(false);
     environment_entity_enable_toggled(false);
@@ -98,6 +103,16 @@ void MainWindow::_connect_signal_to_slots()
     QObject::connect(ui->robot_entity_enable_checkBox, &QCheckBox::toggled, this, &MainWindow::robot_entity_enable_toggled);
     QObject::connect(ui->environment_entity_enable_checkBox, &QCheckBox::toggled, this, &MainWindow::environment_entity_enable_toggled);
     QObject::connect(ui->constraint_enable_checkBox, &QCheckBox::toggled, this, &MainWindow::constraint_enable_toggled);
+
+    QObject::connect(ui->robot_entity_replaceQPushButton, &QPushButton::clicked, this, &MainWindow::robot_entity_replace_button_clicked);
+    QObject::connect(ui->environment_entity_replaceQPushButton, &QPushButton::clicked, this, &MainWindow::environment_entity_replace_button_clicked);
+    QObject::connect(ui->constraint_replaceQPushButton, &QPushButton::clicked, this, &MainWindow::constraint_replace_button_clicked);
+    
+    QObject::connect(ui->robot_entity_deleteQPushButton, &QPushButton::clicked, this, &MainWindow::robot_entity_delete_button_clicked);
+    QObject::connect(ui->environment_entity_deleteQPushButton, &QPushButton::clicked, this, &MainWindow::environment_entity_delete_button_clicked);
+    QObject::connect(ui->constraint_deleteQPushButton, &QPushButton::clicked, this, &MainWindow::constraint_delete_button_clicked);
+
+
 }
 
 
@@ -118,17 +133,14 @@ void MainWindow::file_open_value_returned_from_dialog(QString file_path)
     else{
         MainWindow::ui->constraint_file_label->setText("File: "+file_path);
     }
-    
     robot_constraint_editor_.load_data(constraint_file_filepath_.toStdString());
+    //refresh_config_file();
     config_document_ = robot_constraint_editor_.get_document();
     robot_entity_names_ = entity_names(config_document_.robot_entities); //Get the robot entity names as QStringList
     environment_entity_names_ = entity_names(config_document_.environment_entities); //Get the environment entity names as QStringList
     constraint_tags_ = constraint_tags(config_document_.vfi_array); //Get the constraint tags as QStringList
-
-    //A file is loaded, so show VFI group panel and fill the comboboxes
+    fill_comboboxes(); //Fills the comboboxes with the robot entities, environment entities and constraints from the loaded document.
     ui->vfi_group_panel_GroupBox->setVisible(true);
-    fill_comboboxes(); //Fills the comboboxes with the robot entities, environment entities and 
-    //constraints from the loaded document.
 }
 
 void MainWindow::fill_comboboxes()
@@ -177,14 +189,19 @@ void MainWindow::robot_entity_comboBox_changed(QString entity_name)
 {   //User selected a robot entity from the comboobx
     if (entity_name == "Select a robot entity") {
         ui->robot_entityInfoGroupBox->setVisible(false);
+        ui->robot_entity_enable_checkBox->setVisible(false);
+        ui->robot_entity_enable_checkBox->setChecked(false);
         return;
     }
     const VFIConfigurationFile::ROBOT_ENTITY* robot_entity = find_robot_entity(entity_name);
     if (!robot_entity) {
         ui->robot_entityInfoGroupBox->setVisible(false);
+        ui->robot_entity_enable_checkBox->setVisible(false);
+        ui->robot_entity_enable_checkBox->setChecked(false);
         return;
     }
     ui->robot_entityInfoGroupBox->setVisible(true);
+    ui->robot_entity_enable_checkBox->setVisible(true);
     ui->robot_entity_name_lineEdit->setText(QString::fromStdString(robot_entity->name));
     ui->robot_entity_robot_index_spinBox->setValue(robot_entity->robot_index);
     ui->robot_entity_joint_index_spinBox->setValue(robot_entity->joint_index);
@@ -202,14 +219,19 @@ void MainWindow::environment_entity_comboBox_changed(QString entity_name)
 {
     if (entity_name == "Select an environment entity") {
         ui->environment_entityInfoGroupBox->setVisible(false);
+        ui->environment_entity_enable_checkBox->setVisible(false);
+        ui->environment_entity_enable_checkBox->setChecked(false);
         return;
     }
     const VFIConfigurationFile::ENVIRONMENT_ENTITY* environment_entity = find_environment_entity(entity_name);
     if (!environment_entity) {
         ui->environment_entityInfoGroupBox->setVisible(false);
+        ui->environment_entity_enable_checkBox->setVisible(false);
+        ui->environment_entity_enable_checkBox->setChecked(false);
         return;
     }
     ui->environment_entityInfoGroupBox->setVisible(true);
+    ui->environment_entity_enable_checkBox->setVisible(true);
     ui->environment_entity_name_lineEdit->setText(QString::fromStdString(environment_entity->name));
     ui->environment_entity_translation_x_doubleSpinBox->setValue(environment_entity->pose.translation[0]);
     ui->environment_entity_translation_y_doubleSpinBox->setValue(environment_entity->pose.translation[1]);
@@ -226,19 +248,24 @@ void MainWindow::constraint_comboBox_changed(QString constraint_tag)
 {   
     if (constraint_tag == "Select a constraint") {
             ui->constraint_info_GroupBox->setVisible(false);
+            ui->constraint_enable_checkBox->setVisible(false);
+            ui->constraint_enable_checkBox->setChecked(false);
             return;
-        }
-
-    const auto* vfi_ptr = find_constraint(constraint_tag); //Find the constraint in the document and fill the GUI fields with its data
-    
-    if (!vfi_ptr) 
-    {
-        return; // If the constraint is not found, exit the function
-        std::cerr << "Constraint with tag '" << constraint_tag.toStdString() << "' not found." << std::endl;
     }
 
+    const auto* vfi_ptr = find_constraint(constraint_tag); //Find the constraint in the document and fill the GUI fields with its data
+    if (!vfi_ptr) 
+    {   
+        std::cerr << "Constraint with tag '" << constraint_tag.toStdString() << "' not found." << std::endl;
+        ui->constraint_info_GroupBox->setVisible(false);
+        ui->constraint_enable_checkBox->setVisible(false);
+        ui->constraint_enable_checkBox->setChecked(false);
+        return; // If the constraint is not found, exit the function
+       
+    }
+    ui->constraint_info_GroupBox->setVisible(true);
+    ui->constraint_enable_checkBox->setVisible(true);
     std::visit([&](const auto& arg) {
-                ui->constraint_info_GroupBox->setVisible(true);
                 ui->constraint_tag_lineEdit->setText(QString::fromStdString(arg.tag));
                 ui->constraint_vfi_type_comboBox->setCurrentText(QString::fromStdString(arg.vfi_type));
                 ui->constraint_gain_doubleSpinBox->setValue(arg.vfi_gain);
@@ -292,22 +319,190 @@ void MainWindow::vfi_type_comboBox_changed(QString vfi_type){
     }
 }
 
+void MainWindow::refresh_config_file()
+{
+    //Refreshes data whenever a change is made by user in the GUI.
+    config_document_ = robot_constraint_editor_.get_document(); //Get a updated copy of the document from the robot_constraint_editor_ object
+    robot_entity_names_ = entity_names(config_document_.robot_entities); //Update the robot entity QStringList names  
+    environment_entity_names_ = entity_names(config_document_.environment_entities); //Update the environment entity QStringList names 
+    constraint_tags_ = constraint_tags(config_document_.vfi_array); //Update the constraint QStringList tags 
+    //Always call the constraint_comboBox_changed function because a change in robot entities, environment entities or constraints 
+    //can affect the currently selected constraint and its data. This ensures that the GUI fields are always in sync with the underlying data.
+    constraint_comboBox_changed(ui->constraint_comboBox->currentText());
+}
+
 void MainWindow::robot_entity_enable_toggled(bool checked)
 {
     ui->robot_entityInfoGroupBox->setEnabled(checked);
+    ui->robot_entity_replace_deleteQwidget->setVisible(checked);
 }
 void MainWindow::environment_entity_enable_toggled(bool checked)
-{
+{   ui->environment_entity_replace_deleteQwidget->setVisible(checked);
     ui->environment_entityInfoGroupBox->setEnabled(checked);
 }
 void MainWindow::constraint_enable_toggled(bool checked)
 {
+    ui->constraint_replace_deleteQwidget->setVisible(checked);
     ui->constraint_info_GroupBox->setEnabled(checked);
 }
 
+void MainWindow::robot_entity_replace_button_clicked()
+{
+    //Triggered when user clicks the replace button for robot entity
+    QString entity_name = ui->robot_entity_comboBox->currentText();
+
+    //Create a new robot entity object and fill it with the data from the GUI fields
+    VFIConfigurationFile::ROBOT_ENTITY robot_entity;
+    robot_entity.name = ui->robot_entity_name_lineEdit->text().toStdString();
+    robot_entity.robot_index = ui->robot_entity_robot_index_spinBox->value();
+    robot_entity.joint_index = ui->robot_entity_joint_index_spinBox->value();
+    robot_entity.offset.translation[0] = ui->robot_entity_translation_x_doubleSpinBox->value();
+    robot_entity.offset.translation[1] = ui->robot_entity_translation_y_doubleSpinBox->value();
+    robot_entity.offset.translation[2] = ui->robot_entity_translation_z_doubleSpinBox->value();
+    robot_entity.offset.rotation[0] = ui->robot_entity_rotation_w_doubleSpinBox->value();
+    robot_entity.offset.rotation[1] = ui->robot_entity_rotation_x_doubleSpinBox->value();
+    robot_entity.offset.rotation[2] = ui->robot_entity_rotation_y_doubleSpinBox->value();
+    robot_entity.offset.rotation[3] = ui->robot_entity_rotation_z_doubleSpinBox->value();
+    robot_entity.attached_direction = ui->robot_entity_attached_direction_comboBox->currentText().toStdString();
+    // Use the robot_constraint_editor_ to update the robot entity in the document
+    try{
+
+    robot_constraint_editor_.replace_robot_entity(entity_name.toStdString(), robot_entity);
+
+    }
+    catch(const std::exception& e){
+       QMessageBox::critical(
+            this,
+            "Configuration Error",
+            QString::fromStdString(e.what())
+        );
+
+        return;
+    }
+
+    refresh_config_file();
+    const int selected_robot_index = ui->robot_entity_comboBox->currentIndex();
+    ui->robot_entity_comboBox->setItemText(selected_robot_index, ui->robot_entity_name_lineEdit->text());
+}
+void MainWindow::robot_entity_delete_button_clicked()
+{
+    //Triggered when user clicks the delete button for robot entity. Note that if the robot entity is used in any constraint, 
+    //it will not be deleted and an error message will be shown to the user.
+    QString robot_entity_name = ui->robot_entity_comboBox->currentText();
+    try{
+        robot_constraint_editor_.remove_entity(robot_entity_name.toStdString());
+    }
+    catch(const std::exception& e){
+        QMessageBox::critical(
+            this,
+            "Configuration Error",
+            QString::fromStdString(e.what())
+        );
+
+        return;
+    }
+
+    QMessageBox::StandardButton reply = QMessageBox::question(
+        this,
+        "Delete Robot Entity",
+        "Are you sure you want to delete the robot entity '" + robot_entity_name + "'?",
+        QMessageBox::Yes | QMessageBox::No
+    );
+    if (reply == QMessageBox::Yes) {
+        refresh_config_file();
+    }
+}
+void MainWindow::environment_entity_replace_button_clicked()
+{
+    //Triggered when user clicks the replace button for environment entity
+    QString entity_name = ui->environment_entity_comboBox->currentText();
+
+    //Create a new environment entity object and fill it with the data from the GUI fields
+    VFIConfigurationFile::ENVIRONMENT_ENTITY environment_entity;
+    environment_entity.name = ui->environment_entity_name_lineEdit->text().toStdString();
+    environment_entity.pose.translation[0] = ui->environment_entity_translation_x_doubleSpinBox->value();
+    environment_entity.pose.translation[1] = ui->environment_entity_translation_y_doubleSpinBox->value();
+    environment_entity.pose.translation[2] = ui->environment_entity_translation_z_doubleSpinBox->value();
+    environment_entity.pose.rotation[0] = ui->environment_entity_rotation_w_doubleSpinBox->value();
+    environment_entity.pose.rotation[1] = ui->environment_entity_rotation_x_doubleSpinBox->value();
+    environment_entity.pose.rotation[2] = ui->environment_entity_rotation_y_doubleSpinBox->value();
+    environment_entity.pose.rotation[3] = ui->environment_entity_rotation_z_doubleSpinBox->value();
+    environment_entity.attached_direction = ui->environment_entity_attached_direction_comboBox->currentText().toStdString();
+    // Use the robot_constraint_editor_ to update the environment entity in the document
+    try{
+        robot_constraint_editor_.replace_environment_entity(entity_name.toStdString(), environment_entity);
+    }
+    catch(const std::exception& e){
+        QMessageBox::critical(
+            this,
+            "Configuration Error",
+            QString::fromStdString(e.what())
+        );
+
+        return;
+    }
+
+    refresh_config_file();
+    const int selected_environment_index = ui->environment_entity_comboBox->currentIndex();
+    ui->environment_entity_comboBox->setItemText(selected_environment_index, ui->environment_entity_name_lineEdit->text());
+}
+void MainWindow::environment_entity_delete_button_clicked()
+{
+        QString environment_entity_name = ui->environment_entity_comboBox->currentText();
+        QMessageBox::StandardButton reply = QMessageBox::question(
+            this,
+            "Delete Environment Entity",
+            "Are you sure you want to delete the environment entity '" + environment_entity_name + "'?",
+            QMessageBox::Yes | QMessageBox::No
+        );
+        if (reply == QMessageBox::Yes) {
+        //Triggered when user clicks the delete button for environment entity. Note that if the environment entity is used in any constraint, 
+        //it will not be deleted and an error message will be shown to the user.
+        try{
+            robot_constraint_editor_.remove_entity(environment_entity_name.toStdString());
+        }
+        catch(const std::exception& e){
+            QMessageBox::critical(
+                this,
+                "Configuration Error",
+                QString::fromStdString(e.what())
+            );
+
+            return;
+        }
+            refresh_config_file();
+            const int selected_environment_index = ui->environment_entity_comboBox->currentIndex();
+            ui->environment_entity_comboBox->removeItem(selected_environment_index);
+            
+        }
+}
+void MainWindow::constraint_replace_button_clicked()
+{
+    //Triggered when user clicks the replace button for constraint
+    QString constraint_tag = ui->constraint_comboBox->currentText();
+    const VFIConfigurationFile::DataV3 constraint_data;
+
+}
+void MainWindow::constraint_delete_button_clicked()
+{
+    //Triggered when user clicks the delete button for constraint
+    QString constraint_tag = ui->constraint_comboBox->currentText();
+    // try{
+    //     robot_constraint_editor_.remove_constraint(constraint_tag.toStdString());
+    // }
+    // catch(const std::exception& e){
+    //     QMessageBox::critical(
+    //         this,
+    //         "Configuration Error",
+    //         QString::fromStdString(e.what())
+    //     );
+
+    //     return;
+    // }
+    // refresh_config_file();
+}
 const VFIConfigurationFile::DataV3* MainWindow::find_constraint(const QString& tag)
 {
-
     for (const auto& data : config_document_.vfi_array)
     {
         if (std::visit([&tag](const auto& arg) { return QString::fromStdString(arg.tag) == tag; }, data))
