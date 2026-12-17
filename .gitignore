@@ -3,3 +3,4 @@ build/
 *.txt.user
 *.bkp
 *.lyx~
+qt/configuration_window/build_qt_window.sh

@@ -24,8 +24,20 @@ set(PROJECT_SOURCES
         open_constraint_file_dialog.h
         open_constraint_file_dialog.cpp
         open_constraint_file_dialog.ui
-        resources.qrc
+        robot_entity_panel.h
+        robot_entity_panel.cpp
+        robot_entity_panel.ui
+        environment_entity_panel.h
+        environment_entity_panel.cpp
+        environment_entity_panel.ui
+        constraint_panel.h
+        constraint_panel.cpp
+        constraint_panel.ui
+        gui_utils.cpp
+        gui_utils.h
+        resources.qrc   
 )
+
 
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
     qt_add_executable(configuration_window
