@@ -744,5 +744,72 @@ void RobotConstraintEditor::remove_entity(const std::string& name)
         throw std::runtime_error("Entity '" + name + "' not found!");
 }
 
+/**
+ * @brief RobotConstraintEditor::get_environment_entity_names returns the names of the environment entities.
+ * @return A vector of strings with the names of the environment entities.
+ */
+std::vector<std::string> RobotConstraintEditor::get_environment_entity_names() const
+{
+    std::vector<std::string> names;
+    names.reserve(impl_->document_v3_.environment_entities.size());
+    for (const auto& entity : impl_->document_v3_.environment_entities)
+        names.push_back(entity.name);
+    return names;
+}
 
+/**
+ * @brief RobotConstraintEditor::get_robot_entity_names returns the names of the robot entities.
+ * @return A vector of strings with the names of the robot entities.
+ */
+std::vector<std::string> RobotConstraintEditor::get_robot_entity_names() const
+{
+    std::vector<std::string> names;
+    names.reserve(impl_->document_v3_.robot_entities.size());
+    for (const auto& entity : impl_->document_v3_.robot_entities)
+        names.push_back(entity.name);
+    return names;
+}
+
+/**
+ * @brief RobotConstraintEditor::get_constraint_tags returns the tags of all constraints.
+ * @return A vector of strings with the tags of the constraints.
+ */
+std::vector<std::string> RobotConstraintEditor::get_constraint_tags() const
+{
+    std::vector<std::string> tags;
+    tags.reserve(impl_->document_v3_.vfi_array.size());
+    for (auto& vfi: impl_->document_v3_.vfi_array)
+        tags.push_back(impl_->_extract_tag_v3(vfi));
+    return tags;
+}
+
+/**
+ * @brief RobotConstraintEditor::find_robot_entity returns a pointer to the robot entity with the given name, or nullptr if it does not exist.
+ * @param name The name of the robot entity.
+ * @return A pointer to the robot entity, or nullptr if it does not exist.
+ */
+const VFIConfigurationFile::ROBOT_ENTITY* RobotConstraintEditor::find_robot_entity(const std::string& name)
+{
+    return impl_->_find_entity(impl_->document_v3_.robot_entities, name);
+}
+
+/**
+ * @brief RobotConstraintEditor::find_environment_entity returns a pointer to the environment entity with the given name, or nullptr if it does not exist.
+ * @param name The name of the environment entity.
+ * @return A pointer to the environment entity, or nullptr if it does not exist.
+ */
+const VFIConfigurationFile::ENVIRONMENT_ENTITY* RobotConstraintEditor::find_environment_entity(const std::string& name)
+{
+    return impl_->_find_entity(impl_->document_v3_.environment_entities, name);
+}
+
+/**
+ * @brief RobotConstraintEditor::find_constraint returns a pointer to the constraint with the given tag, or nullptr if it does not exist.
+ * @param tag The tag of the constraint.
+ * @return A pointer to the constraint, or nullptr if it does not exist.
+ */
+const VFIConfigurationFile::DataV3* RobotConstraintEditor::find_constraint(const std::string& tag)
+{
+    return impl_->_find_vfi(tag);
+}
 }

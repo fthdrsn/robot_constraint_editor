@@ -29,26 +29,43 @@
 
 
 namespace {
-    const QStringList PRIMITIVE_TYPES = {"POINT", "LINE", "PLANE", "LINESEGMENT", "LINE_ANGLE"};
-    const QStringList DIRECTIONS = {"RESTRICTED_ZONE", "SAFE_ZONE"};
-    const QStringList ATTACHED_DIRECTIONS = {"i_", "j_", "k_", "-i_", "-j_", "-k_"};
-    const QStringList VFI_TYPES = {"ENVIRONMENT_TO_ROBOT", "ROBOT_TO_ROBOT"};
-     
-    QStringList constraint_tags(const std::vector<VFIConfigurationFile::DataV3>& vfi_array)
+
+     QStringList vec_to_qstringlist(const std::vector<std::string>& vec)
     {
-        QStringList result;
-        for (const auto& data : vfi_array)
-            result.push_back(QString::fromStdString(std::visit([](const auto& arg) { return arg.tag; }, data)));
-        return result;
+        QStringList qlist;
+        for (const auto& str : vec)
+            qlist.append(QString::fromStdString(str));
+        return qlist;
     }
 
-    template <typename T>
-    QStringList entity_names(const std::vector<T>& entities)
+    
+    const double EPS = 1e-6; //Epsilon value for floating point comparisons
+     
+    DQ str_to_dq_directions(const std::string& direction_str)
     {
-        QStringList names;
-        for (const auto& entity : entities)
-            names.append(QString::fromStdString(entity.name));
-        return names;
+    const std::map<std::string, DQ> directions = {
+    {"i_", i_}, {"-i_", -1*i_},
+    {"j_", j_}, {"-j_", -1*j_},
+    {"k_", k_}, {"-k_", -1*k_}
+    };
+    auto it = directions.find(direction_str);
+    if (it != directions.end()) {
+        return it->second;
+    }
+    throw std::invalid_argument("Invalid direction string: " + direction_str);
+    }
+   
+    bool is_point_on_line(const VFIConfigurationFile::POSE& line_pose, const std::string& attached_direction,
+                   const VFIConfigurationFile::POSE& point_pose)
+    {
+        DQ line_local_direction = str_to_dq_directions(attached_direction);  
+        DQ line_orientation=normalize(DQ(line_pose.rotation[0], line_pose.rotation[1], line_pose.rotation[2], line_pose.rotation[3]));  
+        DQ line_translation=DQ(0.0, line_pose.translation[0], line_pose.translation[1], line_pose.translation[2]);
+        DQ line_global_direction = line_orientation * line_local_direction * line_orientation.conj();
+        DQ pluck_line=line_global_direction+E_*(cross(line_translation,line_global_direction));
+        DQ point=DQ(0.0, point_pose.translation[0], point_pose.translation[1], point_pose.translation[2]);
+        double distance_squared = DQ_Geometry::point_to_line_squared_distance(point, pluck_line);
+        return distance_squared <= EPS*EPS; // Check if the distance is within the tolerance
     }
 
 
@@ -62,7 +79,11 @@ MainWindow::MainWindow(QWidget *parent)
     : QMainWindow{parent}
     , ui{new Ui::MainWindow}
     , vfi_yaml_(std::make_shared<DQ_robotics_extensions::VFIConfigurationFileYaml>())
-    , robot_constraint_editor_(vfi_yaml_)
+    , rce_(vfi_yaml_)
+    , PRIMITIVE_TYPES(vec_to_qstringlist(VFIConfigurationFileV3::get_valid_primitive_types()))
+    , DIRECTIONS(vec_to_qstringlist(VFIConfigurationFileV3::get_valid_directions()))
+    , ATTACHED_DIRECTIONS(vec_to_qstringlist(VFIConfigurationFileV3::get_valid_attached_directions()))
+    , VFI_TYPES(vec_to_qstringlist(VFIConfigurationFileV3::get_valid_vfi_types()))
 {
     ui->setupUi(this);
     //Do not show the VFI group panel until a valid file is loaded
@@ -99,6 +120,8 @@ void MainWindow::_connect_signal_to_slots()
     QObject::connect(ui->environment_entity_comboBox, &QComboBox::currentTextChanged, this, &MainWindow::environment_entity_comboBox_changed);
     QObject::connect(ui->constraint_comboBox, &QComboBox::currentTextChanged, this, &MainWindow::constraint_comboBox_changed);
     QObject::connect(ui->constraint_vfi_type_comboBox, &QComboBox::currentTextChanged, this, &MainWindow::vfi_type_comboBox_changed);
+    QObject::connect(ui->constraint_first_primitive_type_comboBox, &QComboBox::currentTextChanged, this, &MainWindow::constraint_first_primitive_type_comboBox_changed);
+    QObject::connect(ui->constraint_second_primitive_type_comboBox, &QComboBox::currentTextChanged, this, &MainWindow::constraint_second_primitive_type_comboBox_changed);
 
     QObject::connect(ui->robot_entity_enable_checkBox, &QCheckBox::toggled, this, &MainWindow::robot_entity_enable_toggled);
     QObject::connect(ui->environment_entity_enable_checkBox, &QCheckBox::toggled, this, &MainWindow::environment_entity_enable_toggled);
@@ -133,12 +156,12 @@ void MainWindow::file_open_value_returned_from_dialog(QString file_path)
     else{
         MainWindow::ui->constraint_file_label->setText("File: "+file_path);
     }
-    robot_constraint_editor_.load_data(constraint_file_filepath_.toStdString());
+    rce_.load_data(constraint_file_filepath_.toStdString());
     //refresh_config_file();
-    config_document_ = robot_constraint_editor_.get_document();
-    robot_entity_names_ = entity_names(config_document_.robot_entities); //Get the robot entity names as QStringList
-    environment_entity_names_ = entity_names(config_document_.environment_entities); //Get the environment entity names as QStringList
-    constraint_tags_ = constraint_tags(config_document_.vfi_array); //Get the constraint tags as QStringList
+    config_document_ = rce_.get_document();
+    robot_entity_names_ = vec_to_qstringlist(rce_.get_robot_entity_names()); //Get the robot entity names as QStringList
+    environment_entity_names_ = vec_to_qstringlist(rce_.get_environment_entity_names()); //Get the environment entity names as QStringList
+    constraint_tags_ = vec_to_qstringlist(rce_.get_constraint_tags()); //Get the constraint tags as QStringList
     fill_comboboxes(); //Fills the comboboxes with the robot entities, environment entities and constraints from the loaded document.
     ui->vfi_group_panel_GroupBox->setVisible(true);
 }
@@ -193,7 +216,7 @@ void MainWindow::robot_entity_comboBox_changed(QString entity_name)
         ui->robot_entity_enable_checkBox->setChecked(false);
         return;
     }
-    const VFIConfigurationFile::ROBOT_ENTITY* robot_entity = find_robot_entity(entity_name);
+    const VFIConfigurationFile::ROBOT_ENTITY* robot_entity = rce_.find_robot_entity(entity_name.toStdString());
     if (!robot_entity) {
         ui->robot_entityInfoGroupBox->setVisible(false);
         ui->robot_entity_enable_checkBox->setVisible(false);
@@ -223,7 +246,7 @@ void MainWindow::environment_entity_comboBox_changed(QString entity_name)
         ui->environment_entity_enable_checkBox->setChecked(false);
         return;
     }
-    const VFIConfigurationFile::ENVIRONMENT_ENTITY* environment_entity = find_environment_entity(entity_name);
+    const VFIConfigurationFile::ENVIRONMENT_ENTITY* environment_entity = rce_.find_environment_entity(entity_name.toStdString());
     if (!environment_entity) {
         ui->environment_entityInfoGroupBox->setVisible(false);
         ui->environment_entity_enable_checkBox->setVisible(false);
@@ -253,7 +276,7 @@ void MainWindow::constraint_comboBox_changed(QString constraint_tag)
             return;
     }
 
-    const auto* vfi_ptr = find_constraint(constraint_tag); //Find the constraint in the document and fill the GUI fields with its data
+    const auto* vfi_ptr = rce_.find_constraint(constraint_tag.toStdString()); //Find the constraint in the document and fill the GUI fields with its data
     if (!vfi_ptr) 
     {   
         std::cerr << "Constraint with tag '" << constraint_tag.toStdString() << "' not found." << std::endl;
@@ -273,35 +296,129 @@ void MainWindow::constraint_comboBox_changed(QString constraint_tag)
                 ui->constraint_buffer_doubleSpinBox->setValue(arg.buffer);
                 ui->constraint_direction_comboBox->setCurrentText(QString::fromStdString(arg.direction));
         }, *vfi_ptr);
-
+        
+        //All entities except for LINESEGMENT have only one entity, constraint_first_entity_comboBox and constraint_second_entity_comboBox 
+        //are cleared and filled with the entity names from the document.
         ui->constraint_first_entity_comboBox->clear();
         ui->constraint_second_entity_comboBox->clear();
+
+        //Following comboboxes are only used if the constraint primitive type is LINESEGMENT, otherwise they are cleared and left empty.
+        ui->constraint_first_entity_comboBox_2->clear();
+        ui->constraint_second_entity_comboBox_2->clear();
+        ui->constraint_first_entity_comboBox_3->clear();
+        ui->constraint_second_entity_comboBox_3->clear();
+
         //Next, check which variant type the vfi is and fill the corresponding fields in the GUI.
         if (const auto* v=std::get_if<VFIConfigurationFile::ENVIRONMENT_TO_ROBOT_DATA_V3>(vfi_ptr))
         {   
             //If it is ENVIRONMENT_TO_ROBOT_DATA, first entity is environment and second entity is robot
-            ui->constraint_first_entity_comboBox->addItems(environment_entity_names_);
-            ui->constraint_first_entity_comboBox->setCurrentText(QString::fromStdString(v->entity_environment[0]));
-           
-            ui->constraint_second_entity_comboBox->addItems(robot_entity_names_);
-            ui->constraint_second_entity_comboBox->setCurrentText(QString::fromStdString(v->entity_robot[0]));
-          
+            //In addition, if the primitive type is LINESEGMENT, then two additional fields should be displayed in the GUI for the user 
+            // line, point1 and point2.
+
+            //Fill the shared fields (primitive types)
             ui->constraint_first_primitive_type_comboBox->setCurrentText(QString::fromStdString(v->entity_environment_primitive_type));
             ui->constraint_second_primitive_type_comboBox->setCurrentText(QString::fromStdString(v->entity_robot_primitive_type));
- 
+
+            // The first combobox is always to be filled with the first entity name
+            // If entity is of type LINESEGMENT, then two additional comboboxes are filled with the second and third entity names
+            ui->constraint_first_entity_comboBox->addItems(environment_entity_names_);
+            ui->constraint_first_entity_comboBox->setCurrentText(QString::fromStdString(v->entity_environment[0]));
+            ui->constraint_second_entity_comboBox->addItems(robot_entity_names_);
+            ui->constraint_second_entity_comboBox->setCurrentText(QString::fromStdString(v->entity_robot[0]));
+            
+            // If the environment primitive type is not LINESEGMENT. Primitive uses only one entity, 
+            //so fill the first entity combobox only (done above) and hide the additional fields for the second and third entity names.
+            if (v->entity_environment_primitive_type != "LINESEGMENT")
+            {
+            ui->constraint_first_entityQWidget->setHidden(true);
+            ui->constraint_first_entity_label->setHidden(true);
+            } 
+            else{
+            // if the environment primitive type is LINESEGMENT, then two additional fields should be displayed in the GUI for the user 
+            // and filled with the corresponding entity names 
+            ui->constraint_first_entityQWidget->setHidden(false);
+            ui->constraint_first_entity_label->setHidden(false);
+            
+            const VFIConfigurationFile::ENVIRONMENT_ENTITY* environment_entity_line = rce_.find_environment_entity(v->entity_environment[0]);
+            if (!environment_entity_line) {
+                std::cerr << "Environment entity with name '" << v->entity_environment[0] << "' not found." << std::endl;
+                return; // If the environment entity is not found, exit the function
+            }
+            const QStringList entities_on_line = find_entities_on_line(*environment_entity_line);
+            ui->constraint_first_entity_comboBox_2->addItems(entities_on_line);
+            ui->constraint_first_entity_comboBox_2->setCurrentText(QString::fromStdString(v->entity_environment[1]));
+            ui->constraint_first_entity_comboBox_3->addItems(entities_on_line);
+            ui->constraint_first_entity_comboBox_3->setCurrentText(QString::fromStdString(v->entity_environment[2]));
+            }
+
+            // The same logic applies to the robot primitive type, if it is not LINESEGMENT, only one entity is used, otherwise two entities are used.
+            if (v->entity_robot_primitive_type != "LINESEGMENT")
+            {
+            ui->constraint_second_entityQWidget->setHidden(true);
+            ui->constraint_second_entity_label->setHidden(true);
+            }
+            else{
+            // if the robot primitive type is LINESEGMENT, then two additional fields should be displayed in the GUI for the user 
+            // and filled with the corresponding entity names from the document.
+            ui->constraint_second_entityQWidget->setHidden(false);
+            ui->constraint_second_entity_label->setHidden(false);
+
+            const VFIConfigurationFile::ROBOT_ENTITY* robot_entity_line = rce_.find_robot_entity(v->entity_robot[0]);
+            if (!robot_entity_line) {
+                std::cerr << "Robot entity with name '" << v->entity_robot[0] << "' not found." << std::endl;
+                return; // If the robot entity is not found, exit the function
+            }
+            const QStringList entities_on_line = find_entities_on_line(*robot_entity_line);
+            ui->constraint_second_entity_comboBox_2->addItems(entities_on_line);
+            ui->constraint_second_entity_comboBox_2->setCurrentText(QString::fromStdString(v->entity_robot[1]));
+            ui->constraint_second_entity_comboBox_3->addItems(entities_on_line);
+            ui->constraint_second_entity_comboBox_3->setCurrentText(QString::fromStdString(v->entity_robot[2]));
+            }   
         }else if (const auto* v=std::get_if<VFIConfigurationFile::ROBOT_TO_ROBOT_DATA_V3>(vfi_ptr))
         {   
             //If it is ROBOT_TO_ROBOT_DATA, both entities are robot 
-            
-            ui->constraint_first_entity_comboBox->addItems(robot_entity_names_);
-            ui->constraint_first_entity_comboBox->setCurrentText(QString::fromStdString(v->entity_one[0]));
-
-            ui->constraint_second_entity_comboBox->addItems(robot_entity_names_);
-            ui->constraint_second_entity_comboBox->setCurrentText(QString::fromStdString(v->entity_two[0]));
 
             ui->constraint_first_primitive_type_comboBox->setCurrentText(QString::fromStdString(v->entity_one_primitive_type));
             ui->constraint_second_primitive_type_comboBox->setCurrentText(QString::fromStdString(v->entity_two_primitive_type));
-        }
+
+            ui->constraint_first_entity_comboBox->addItems(robot_entity_names_);
+            ui->constraint_first_entity_comboBox->setCurrentText(QString::fromStdString(v->entity_one[0]));
+            ui->constraint_second_entity_comboBox->addItems(robot_entity_names_);
+            ui->constraint_second_entity_comboBox->setCurrentText(QString::fromStdString(v->entity_two[0]));
+
+             // If the environment primitive type is not LINESEGMENT. Primitive uses only one entity, 
+            //so fill the first entity combobox only
+            if (v->entity_one_primitive_type != "LINESEGMENT")
+            {
+            ui->constraint_first_entityQWidget->setHidden(true);
+            ui->constraint_first_entity_label->setHidden(true);
+
+            } 
+            else{
+            // if the environment primitive type is LINESEGMENT, then two additional fields should be displayed in the GUI for the user 
+            // and filled with the corresponding entity names from the document.
+            ui->constraint_first_entityQWidget->setHidden(false);
+            ui->constraint_first_entity_label->setHidden(false);
+    
+            ui->constraint_first_entity_comboBox_2->addItem(QString::fromStdString(v->entity_one[1]));
+            ui->constraint_first_entity_comboBox_3->addItem(QString::fromStdString(v->entity_one[2]));
+            }
+
+            // The same logic applies to the robot primitive type, if it is not LINESEGMENT, only one entity is used, otherwise two entities are used.
+            if (v->entity_two_primitive_type != "LINESEGMENT")
+            {
+            ui->constraint_second_entityQWidget->setHidden(true);
+            ui->constraint_second_entity_label->setHidden(true);
+            }
+            else{
+            // if the robot primitive type is LINESEGMENT, then two additional fields should be displayed in the GUI for the user 
+            // and filled with the corresponding entity names from the document.
+            ui->constraint_second_entityQWidget->setHidden(false);
+            ui->constraint_second_entity_label->setHidden(false);
+            ui->constraint_second_entity_comboBox_2->addItem(QString::fromStdString(v->entity_two[1]));
+            ui->constraint_second_entity_comboBox_3->addItem(QString::fromStdString(v->entity_two[2]));
+            }
+        }       
 }
 
 void MainWindow::vfi_type_comboBox_changed(QString vfi_type){
@@ -319,13 +436,45 @@ void MainWindow::vfi_type_comboBox_changed(QString vfi_type){
     }
 }
 
+void MainWindow::constraint_first_primitive_type_comboBox_changed(QString primitive_type){
+    //Triggered when user changes constraint primitive type using respective comboBox
+    // If the primitive type is LINESEGMENT, then two additional fields should be displayed in the GUI for the user 
+    // line, poin1 and point2. It is handled by hiding/showing respective fields
+    if (primitive_type=="LINESEGMENT")
+    {
+        ui->constraint_first_entityQWidget->setHidden(false);
+        ui->constraint_first_entity_label->setHidden(false);
+    }
+    else
+    {
+        ui->constraint_first_entityQWidget->setHidden(true);
+        ui->constraint_first_entity_label->setHidden(true);
+    }
+}
+
+void MainWindow::constraint_second_primitive_type_comboBox_changed(QString primitive_type){
+     //Triggered when user changes constraint primitive type using respective comboBox
+    // If the primitive type is LINESEGMENT, then two additional fields should be displayed in the GUI for the user 
+    // line, poin1 and point2. It is handled by hiding/showing respective fields
+    if (primitive_type=="LINESEGMENT")
+    {
+        ui->constraint_second_entityQWidget->setHidden(false);
+        ui->constraint_second_entity_label->setHidden(false);
+    }
+    else
+    {
+        ui->constraint_second_entityQWidget->setHidden(true);
+        ui->constraint_second_entity_label->setHidden(true);
+    }
+}
+
 void MainWindow::refresh_config_file()
 {
     //Refreshes data whenever a change is made by user in the GUI.
-    config_document_ = robot_constraint_editor_.get_document(); //Get a updated copy of the document from the robot_constraint_editor_ object
-    robot_entity_names_ = entity_names(config_document_.robot_entities); //Update the robot entity QStringList names  
-    environment_entity_names_ = entity_names(config_document_.environment_entities); //Update the environment entity QStringList names 
-    constraint_tags_ = constraint_tags(config_document_.vfi_array); //Update the constraint QStringList tags 
+    config_document_ = rce_.get_document(); //Get a updated copy of the document from the rce_ object
+    robot_entity_names_ = vec_to_qstringlist(rce_.get_robot_entity_names()); //Update the robot entity QStringList names  
+    environment_entity_names_ = vec_to_qstringlist(rce_.get_environment_entity_names()); //Update the environment entity QStringList names 
+    constraint_tags_ = vec_to_qstringlist(rce_.get_constraint_tags()); //Update the constraint QStringList tags 
     //Always call the constraint_comboBox_changed function because a change in robot entities, environment entities or constraints 
     //can affect the currently selected constraint and its data. This ensures that the GUI fields are always in sync with the underlying data.
     constraint_comboBox_changed(ui->constraint_comboBox->currentText());
@@ -364,10 +513,10 @@ void MainWindow::robot_entity_replace_button_clicked()
     robot_entity.offset.rotation[2] = ui->robot_entity_rotation_y_doubleSpinBox->value();
     robot_entity.offset.rotation[3] = ui->robot_entity_rotation_z_doubleSpinBox->value();
     robot_entity.attached_direction = ui->robot_entity_attached_direction_comboBox->currentText().toStdString();
-    // Use the robot_constraint_editor_ to update the robot entity in the document
+    // Use the rce_ to update the robot entity in the document
     try{
 
-    robot_constraint_editor_.replace_robot_entity(entity_name.toStdString(), robot_entity);
+    rce_.replace_robot_entity(entity_name.toStdString(), robot_entity);
 
     }
     catch(const std::exception& e){
@@ -390,7 +539,7 @@ void MainWindow::robot_entity_delete_button_clicked()
     //it will not be deleted and an error message will be shown to the user.
     QString robot_entity_name = ui->robot_entity_comboBox->currentText();
     try{
-        robot_constraint_editor_.remove_entity(robot_entity_name.toStdString());
+        rce_.remove_entity(robot_entity_name.toStdString());
     }
     catch(const std::exception& e){
         QMessageBox::critical(
@@ -428,9 +577,9 @@ void MainWindow::environment_entity_replace_button_clicked()
     environment_entity.pose.rotation[2] = ui->environment_entity_rotation_y_doubleSpinBox->value();
     environment_entity.pose.rotation[3] = ui->environment_entity_rotation_z_doubleSpinBox->value();
     environment_entity.attached_direction = ui->environment_entity_attached_direction_comboBox->currentText().toStdString();
-    // Use the robot_constraint_editor_ to update the environment entity in the document
+    // Use the rce_ to update the environment entity in the document
     try{
-        robot_constraint_editor_.replace_environment_entity(entity_name.toStdString(), environment_entity);
+        rce_.replace_environment_entity(entity_name.toStdString(), environment_entity);
     }
     catch(const std::exception& e){
         QMessageBox::critical(
@@ -459,7 +608,7 @@ void MainWindow::environment_entity_delete_button_clicked()
         //Triggered when user clicks the delete button for environment entity. Note that if the environment entity is used in any constraint, 
         //it will not be deleted and an error message will be shown to the user.
         try{
-            robot_constraint_editor_.remove_entity(environment_entity_name.toStdString());
+            rce_.remove_entity(environment_entity_name.toStdString());
         }
         catch(const std::exception& e){
             QMessageBox::critical(
@@ -488,7 +637,7 @@ void MainWindow::constraint_delete_button_clicked()
     //Triggered when user clicks the delete button for constraint
     QString constraint_tag = ui->constraint_comboBox->currentText();
     // try{
-    //     robot_constraint_editor_.remove_constraint(constraint_tag.toStdString());
+    //     rce_.remove_constraint(constraint_tag.toStdString());
     // }
     // catch(const std::exception& e){
     //     QMessageBox::critical(
@@ -501,40 +650,54 @@ void MainWindow::constraint_delete_button_clicked()
     // }
     // refresh_config_file();
 }
-const VFIConfigurationFile::DataV3* MainWindow::find_constraint(const QString& tag)
+
+/**
+ * @brief MainWindow::find_environment_entities_on_line returns a vector of environment entity names that are on the same line as the given environment entity.
+ * @param environment_entity_line The environment entity to check
+ * @return QStringList of environment entity names that are on the same line
+ */
+QStringList MainWindow::find_entities_on_line(const VFIConfigurationFile::ENVIRONMENT_ENTITY& entity_line)
 {
-    for (const auto& data : config_document_.vfi_array)
-    {
-        if (std::visit([&tag](const auto& arg) { return QString::fromStdString(arg.tag) == tag; }, data))
+    //This function mainly used for checking points on LINESEGMENT primitive type. 
+    //it finds all environment entities that are on the same line as the given environment entity (possible end/starts for line segment).
+    QStringList entities_on_line;
+    for (const auto& entity : config_document_.environment_entities)
+    {   
+        if(QString::fromStdString(entity.name) == QString::fromStdString(entity_line.name))
         {
-            return &data;
+            continue; // Skip the entity itself
+        }
+        if (is_point_on_line(entity_line.pose, entity_line.attached_direction, entity.pose))
+        {
+            entities_on_line.push_back(QString::fromStdString(entity.name));
         }
     }
-    return nullptr; // Return nullptr if no matching constraint is found
+    return entities_on_line;
 }
-
-const VFIConfigurationFile::ROBOT_ENTITY* MainWindow::find_robot_entity(const QString& name)
+/**
+ * @brief MainWindow::find_robot_entities_on_line returns a vector of robot entity names that are on the same line as the given robot entity.
+ * @param robot_entity_line The robot entity to check
+ * @return QStringList of robot entity names that are on the same line
+ */
+QStringList  MainWindow::find_entities_on_line(const VFIConfigurationFile::ROBOT_ENTITY& entity_line)
 {
+    QStringList entities_on_line;
     for (const auto& entity : config_document_.robot_entities)
     {
-        if (QString::fromStdString(entity.name) == name)
+        if(QString::fromStdString(entity.name) == QString::fromStdString(entity_line.name))
         {
-            return &entity;
+            continue; // Skip the entity itself
+        }
+        if(entity_line.robot_index != entity.robot_index || entity_line.joint_index != entity.joint_index)
+        {
+            continue; // Skip if robot and joint indexes are different since offsets are relative to the same robot and joint
+        }
+        if (is_point_on_line(entity_line.offset, entity_line.attached_direction, entity.offset))
+        {
+            entities_on_line.push_back(QString::fromStdString(entity.name));
         }
     }
-    return nullptr; 
-}
-
-const VFIConfigurationFile::ENVIRONMENT_ENTITY* MainWindow::find_environment_entity(const QString& name)
-{
-    for (const auto& entity : config_document_.environment_entities)
-    {
-        if (QString::fromStdString(entity.name) == name)
-        {
-            return &entity;
-        }
-    }
-    return nullptr; // Return nullptr if no matching environment entity is found
+    return entities_on_line;
 }
 
 /**

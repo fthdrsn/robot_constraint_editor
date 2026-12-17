@@ -38,15 +38,15 @@
      <rect>
       <x>10</x>
       <y>50</y>
-      <width>1051</width>
-      <height>911</height>
+      <width>974</width>
+      <height>802</height>
      </rect>
     </property>
     <property name="title">
      <string>VFI Group Panel</string>
     </property>
-    <layout class="QHBoxLayout" name="horizontalLayout_5">
-     <item>
+    <layout class="QGridLayout" name="gridLayout_3">
+     <item row="0" column="0">
       <widget class="QWidget" name="entities_QWidget" native="true">
        <layout class="QVBoxLayout" name="verticalLayout_3">
         <property name="spacing">
@@ -658,7 +658,7 @@
        </layout>
       </widget>
      </item>
-     <item>
+     <item row="0" column="1">
       <widget class="QGroupBox" name="constraint_GroupBox">
        <property name="title">
         <string>Constraints</string>
@@ -733,18 +733,12 @@
              </property>
             </widget>
            </item>
-           <item row="2" column="1">
-            <widget class="QComboBox" name="constraint_first_entity_comboBox"/>
-           </item>
            <item row="3" column="0">
             <widget class="QLabel" name="constraint_entityNameLabel_22">
              <property name="text">
               <string>Second Entity:</string>
              </property>
             </widget>
-           </item>
-           <item row="3" column="1">
-            <widget class="QComboBox" name="constraint_second_entity_comboBox"/>
            </item>
            <item row="4" column="0">
             <widget class="QLabel" name="constraint_entityNameLabel_23">
@@ -818,6 +812,186 @@
            <item row="9" column="1">
             <widget class="QComboBox" name="constraint_direction_comboBox"/>
            </item>
+           <item row="2" column="1">
+            <widget class="QWidget" name="constraint_first_entity_whole_QWidget" native="true">
+             <layout class="QVBoxLayout" name="verticalLayout_5">
+              <property name="leftMargin">
+               <number>0</number>
+              </property>
+              <property name="topMargin">
+               <number>0</number>
+              </property>
+              <property name="rightMargin">
+               <number>0</number>
+              </property>
+              <property name="bottomMargin">
+               <number>0</number>
+              </property>
+              <item>
+               <widget class="QWidget" name="constraint_first_entity_fixedQWidget" native="true">
+                <layout class="QFormLayout" name="formLayout_7">
+                 <property name="horizontalSpacing">
+                  <number>0</number>
+                 </property>
+                 <property name="verticalSpacing">
+                  <number>0</number>
+                 </property>
+                 <property name="leftMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="topMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="rightMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="bottomMargin">
+                  <number>0</number>
+                 </property>
+                 <item row="0" column="0">
+                  <widget class="QLabel" name="constraint_first_entity_label">
+                   <property name="text">
+                    <string>Line:</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item row="0" column="1">
+                  <widget class="QComboBox" name="constraint_first_entity_comboBox"/>
+                 </item>
+                </layout>
+               </widget>
+              </item>
+              <item>
+               <widget class="QWidget" name="constraint_first_entityQWidget" native="true">
+                <layout class="QGridLayout" name="gridLayout">
+                 <property name="leftMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="topMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="rightMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="bottomMargin">
+                  <number>0</number>
+                 </property>
+                 <item row="1" column="1">
+                  <widget class="QComboBox" name="constraint_first_entity_comboBox_3"/>
+                 </item>
+                 <item row="0" column="1">
+                  <widget class="QComboBox" name="constraint_first_entity_comboBox_2"/>
+                 </item>
+                 <item row="1" column="0">
+                  <widget class="QLabel" name="constraint_first_entity_label_3">
+                   <property name="text">
+                    <string>Point 2:</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item row="0" column="0">
+                  <widget class="QLabel" name="constraint_first_entity_label_2">
+                   <property name="text">
+                    <string>Point 1:</string>
+                   </property>
+                  </widget>
+                 </item>
+                </layout>
+               </widget>
+              </item>
+             </layout>
+            </widget>
+           </item>
+           <item row="3" column="1">
+            <widget class="QWidget" name="constraint_second_entity_whole_QWidget" native="true">
+             <layout class="QVBoxLayout" name="verticalLayout_6">
+              <property name="leftMargin">
+               <number>0</number>
+              </property>
+              <property name="topMargin">
+               <number>0</number>
+              </property>
+              <property name="rightMargin">
+               <number>0</number>
+              </property>
+              <property name="bottomMargin">
+               <number>0</number>
+              </property>
+              <item>
+               <widget class="QWidget" name="constraint_second_entity_fixedQWidget" native="true">
+                <layout class="QFormLayout" name="formLayout_8">
+                 <property name="horizontalSpacing">
+                  <number>0</number>
+                 </property>
+                 <property name="verticalSpacing">
+                  <number>0</number>
+                 </property>
+                 <property name="leftMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="topMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="rightMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="bottomMargin">
+                  <number>0</number>
+                 </property>
+                 <item row="0" column="0">
+                  <widget class="QLabel" name="constraint_second_entity_label">
+                   <property name="text">
+                    <string>Line:</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item row="0" column="1">
+                  <widget class="QComboBox" name="constraint_second_entity_comboBox"/>
+                 </item>
+                </layout>
+               </widget>
+              </item>
+              <item>
+               <widget class="QWidget" name="constraint_second_entityQWidget" native="true">
+                <layout class="QGridLayout" name="gridLayout_2">
+                 <property name="leftMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="topMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="rightMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="bottomMargin">
+                  <number>0</number>
+                 </property>
+                 <item row="1" column="1">
+                  <widget class="QComboBox" name="constraint_second_entity_comboBox_3"/>
+                 </item>
+                 <item row="0" column="1">
+                  <widget class="QComboBox" name="constraint_second_entity_comboBox_2"/>
+                 </item>
+                 <item row="1" column="0">
+                  <widget class="QLabel" name="constraint_second_entity_label_3">
+                   <property name="text">
+                    <string>Point 2:</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item row="0" column="0">
+                  <widget class="QLabel" name="constraint_second_entity_label_2">
+                   <property name="text">
+                    <string>Point 1:</string>
+                   </property>
+                  </widget>
+                 </item>
+                </layout>
+               </widget>
+              </item>
+             </layout>
+            </widget>
+           </item>
           </layout>
          </widget>
         </item>
@@ -872,7 +1046,7 @@
        </layout>
       </widget>
      </item>
-     <item>
+     <item row="0" column="2">
       <spacer name="horizontalSpacer">
        <property name="orientation">
         <enum>Qt::Horizontal</enum>

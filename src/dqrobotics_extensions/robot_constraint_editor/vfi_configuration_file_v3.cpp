@@ -52,6 +52,7 @@ using ROBOT_TO_ROBOT_DATA_V3 = VFIConfigurationFile::ROBOT_TO_ROBOT_DATA_V3;
 const std::vector<std::string> PRIMITIVE_TYPES = {"POINT", "LINE", "PLANE", "LINESEGMENT", "LINE_ANGLE"};
 const std::vector<std::string> DIRECTIONS = {"RESTRICTED_ZONE", "SAFE_ZONE"};
 const std::vector<std::string> ATTACHED_DIRECTIONS = {"i_", "j_", "k_", "-i_", "-j_", "-k_"};
+const std::vector<std::string> VFI_TYPES = {"ENVIRONMENT_TO_ROBOT", "ROBOT_TO_ROBOT"}; 
 
 /**
  * @brief _to_string converts a double into a string without losing digits.
@@ -291,6 +292,26 @@ void validate(const VFIConfigurationFile::DOCUMENT_V3& document)
             }
         }, document.vfi_array.at(i));
     }
+}
+
+std::vector<std::string> get_valid_primitive_types()
+{
+    return PRIMITIVE_TYPES;
+}
+
+std::vector<std::string> get_valid_directions()
+{
+    return DIRECTIONS;
+}
+
+std::vector<std::string> get_valid_attached_directions()
+{
+    return ATTACHED_DIRECTIONS;
+}
+
+std::vector<std::string> get_valid_vfi_types()
+{
+    return VFI_TYPES;
 }
 
 } // namespace VFIConfigurationFileV3

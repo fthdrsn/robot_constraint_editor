@@ -77,5 +77,18 @@ public:
     void replace_robot_entity(const std::string& name, const VFIConfigurationFile::ROBOT_ENTITY& entity);
     void rename_entity(const std::string& name, const std::string& new_name);
     void remove_entity(const std::string& name);
+
+    //Function to find a constraint in the document by its tag. Returns a pointer to the constraint if found, or nullptr if not found.
+    //They are included here to allow the GUI to access the constraints in the document by using 
+    //private Impl class methods instead of rewriting them.
+    const VFIConfigurationFile::DataV3* find_constraint(const std::string& tag);
+    const VFIConfigurationFile::ROBOT_ENTITY* find_robot_entity(const std::string& name);
+    const VFIConfigurationFile::ENVIRONMENT_ENTITY* find_environment_entity(const std::string& name);
+
+    // Get the names of all environment and robot entities in the document
+    // This is useful for populating GUI elements like combo boxes with the available entity names.
+    std::vector<std::string> get_environment_entity_names() const;
+    std::vector<std::string> get_robot_entity_names() const;
+    std::vector<std::string> get_constraint_tags() const;
 };
 }

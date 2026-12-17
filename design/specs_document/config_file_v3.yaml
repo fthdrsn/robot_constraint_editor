@@ -57,6 +57,27 @@ robot_entities:
     offset:
       translation: [0.0, 0.0, -0.10]
       rotation:    [1.0, 0.0, 0.0, 0.0]
+  -
+    name: "line"
+    robot_index: 1
+    joint_index: 7
+    offset:
+      translation: [0.0, 0.0, 0.0]
+      rotation:    [1.0, 0.0, 0.0, 0.0]
+  -
+    name: "p1"
+    robot_index: 1
+    joint_index: 7
+    offset:
+      translation: [0.0, 0.0, -0.05]
+      rotation:    [1.0, 0.0, 0.0, 0.0]
+  -
+    name: "p2"
+    robot_index: 1
+    joint_index: 7
+    offset:
+      translation: [0.0, 0.0, 0.10]
+      rotation:    [1.0, 0.0, 0.0, 0.0]
 
 vfi_array:
   -
@@ -71,46 +92,56 @@ vfi_array:
     direction: "SAFE_ZONE"
     tag: "C1"
   -
-    vfi_type: "ROBOT_TO_ROBOT"
-    entity_one: ["r_base_sphere"]
-    entity_two: ["rsphere"]
-    entity_one_primitive_type: "POINT"
-    entity_two_primitive_type: "POINT"
-    safe_distance: 0.3
-    buffer: 0.0
+    vfi_type: "ENVIRONMENT_TO_ROBOT"
+    entity_environment: ["Plane"]
+    entity_robot: ["line", "p1", "p2"]
+    entity_environment_primitive_type: "PLANE"
+    entity_robot_primitive_type: "LINESEGMENT"
+    safe_distance: 0.05
     vfi_gain: 1.0
     direction: "RESTRICTED_ZONE"
     tag: "C2"
-  -
-    vfi_type: "ENVIRONMENT_TO_ROBOT"
-    entity_environment: ["Plane"]
-    entity_robot: ["rsphere"]
-    entity_environment_primitive_type: "PLANE"
-    entity_robot_primitive_type: "POINT"
-    safe_distance: 0.05
-    buffer: 0.0
-    vfi_gain: 1.0
-    direction: "RESTRICTED_ZONE"
-    tag: "C3"
-  -
-    vfi_type: "ENVIRONMENT_TO_ROBOT"
-    entity_environment: ["Cylinder"]
-    entity_robot: ["rsphere"]
-    entity_environment_primitive_type: "LINE"
-    entity_robot_primitive_type: "POINT"
-    safe_distance: 0.1
-    buffer: 0.0
-    vfi_gain: 2.0
-    direction: "RESTRICTED_ZONE"
-    tag: "C4"
-  -
-    vfi_type: "ENVIRONMENT_TO_ROBOT"
-    entity_environment: ["obs_sphere"]
-    entity_robot: ["rsphere"]
-    entity_environment_primitive_type: "POINT"
-    entity_robot_primitive_type: "POINT"
-    safe_distance: 0.1
-    buffer: 0.0
-    vfi_gain: 2.0
-    direction: "RESTRICTED_ZONE"
-    tag: "C5"
+  # -
+  #   vfi_type: "ROBOT_TO_ROBOT"
+  #   entity_one: ["r_base_sphere"]
+  #   entity_two: ["rsphere"]
+  #   entity_one_primitive_type: "POINT"
+  #   entity_two_primitive_type: "POINT"
+  #   safe_distance: 0.3
+  #   buffer: 0.0
+  #   vfi_gain: 1.0
+  #   direction: "RESTRICTED_ZONE"
+  #   tag: "C2"
+  # -
+  #   vfi_type: "ENVIRONMENT_TO_ROBOT"
+  #   entity_environment: ["Plane"]
+  #   entity_robot: ["rsphere"]
+  #   entity_environment_primitive_type: "PLANE"
+  #   entity_robot_primitive_type: "POINT"
+  #   safe_distance: 0.05
+  #   buffer: 0.0
+  #   vfi_gain: 1.0
+  #   direction: "RESTRICTED_ZONE"
+  #   tag: "C3"
+  # -
+  #   vfi_type: "ENVIRONMENT_TO_ROBOT"
+  #   entity_environment: ["Cylinder"]
+  #   entity_robot: ["rsphere"]
+  #   entity_environment_primitive_type: "LINE"
+  #   entity_robot_primitive_type: "POINT"
+  #   safe_distance: 0.1
+  #   buffer: 0.0
+  #   vfi_gain: 2.0
+  #   direction: "RESTRICTED_ZONE"
+  #   tag: "C4"
+  # -
+  #   vfi_type: "ENVIRONMENT_TO_ROBOT"
+  #   entity_environment: ["obs_sphere"]
+  #   entity_robot: ["rsphere"]
+  #   entity_environment_primitive_type: "POINT"
+  #   entity_robot_primitive_type: "POINT"
+  #   safe_distance: 0.1
+  #   buffer: 0.0
+  #   vfi_gain: 2.0
+  #   direction: "RESTRICTED_ZONE"
+  #   tag: "C5"

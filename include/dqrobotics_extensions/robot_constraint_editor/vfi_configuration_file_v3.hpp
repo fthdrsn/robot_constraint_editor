@@ -54,6 +54,35 @@ namespace VFIConfigurationFileV3 {
      * @throws std::runtime_error describing the first rule that is not met.
      */
     void validate(const VFIConfigurationFile::DOCUMENT_V3& document);
+
+    /**
+     * @brief get_valid_primitive_types returns the list of primitive types that are allowed in a configuration file. 
+     * To be used in the GUI to populate the comboBox of primitive types. This function is needed to preserve one source of settings.
+     * @return The list of primitive types.
+     */
+    std::vector<std::string> get_valid_primitive_types();    
+
+    /**
+     * @brief get_valid_directions returns the list of directions that are allowed in a configuration file. 
+     * To be used in the GUI to populate the comboBox of directions. This function is needed to preserve one source of settings.
+     * @return The list of directions.
+     */
+    std::vector<std::string> get_valid_directions();
+
+    /**
+     * @brief get_valid_attached_directions returns the list of attached directions that are allowed in a configuration file. 
+     * To be used in the GUI to populate the comboBox of attached directions. This function is needed to preserve one source of settings.
+     * @return The list of attached directions.
+     */
+    std::vector<std::string> get_valid_attached_directions();
+
+    /**
+     * @brief get_valid_vfi_types returns the list of VFI types that are allowed in a configuration file. 
+     * To be used in the GUI to populate the comboBox of VFI types. This function is needed to preserve one source of settings.
+     * @return The list of VFI types.
+     */
+    std::vector<std::string> get_valid_vfi_types();
+
 }
 
 }

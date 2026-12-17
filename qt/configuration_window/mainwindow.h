@@ -34,9 +34,11 @@
 #include <QPointer>
 #include <iostream>
 #include <QMessageBox>
+#include <dqrobotics/utils/DQ_Geometry.h>
 
 QT_BEGIN_NAMESPACE
 using namespace DQ_robotics_extensions;
+using namespace DQ_robotics;
 namespace Ui {
 class MainWindow;
 }
@@ -58,6 +60,8 @@ private slots:
     void environment_entity_comboBox_changed(QString entity_name); //Triggered when user changes environment entity using respective comboBox
     void constraint_comboBox_changed(QString constraint_tag); //Triggered when user changes constraint tage using respective comboBox
     void vfi_type_comboBox_changed(QString vfi_type); //Triggered when user changes vfi type using respective comboBox
+    void constraint_first_primitive_type_comboBox_changed(QString primitive_type); //Triggered when user changes constraint primitive type using respective comboBox
+    void constraint_second_primitive_type_comboBox_changed(QString primitive_type); //Triggered when user changes constraint primitive type using respective comboBox
 
     void robot_entity_enable_toggled(bool checked); //Triggered when user toggles the enable checkbox for robot entity
     void environment_entity_enable_toggled(bool checked); //Triggered when user toggles the enable checkbox for environment entity
@@ -74,18 +78,23 @@ private:
     Ui::MainWindow *ui;
     QString constraint_file_filepath_;
     std::shared_ptr<VFIConfigurationFileYaml> vfi_yaml_;
-    RobotConstraintEditor robot_constraint_editor_;
+    RobotConstraintEditor rce_;
     VFIConfigurationFile::DOCUMENT_V3 config_document_; //Store the document object here to avoid reloading the file multiple times
     QStringList robot_entity_names_;
     QStringList environment_entity_names_;
     QStringList constraint_tags_;
-    
+
+    const QStringList PRIMITIVE_TYPES;
+    const QStringList DIRECTIONS;
+    const QStringList ATTACHED_DIRECTIONS;
+    const QStringList VFI_TYPES;
+
     void _connect_signal_to_slots(); //Connects the signals to their corresponding slots.
     void fill_comboboxes(); //Fills the comboboxes with the robot entities, environment entities and constraints from the loaded document.
     void refresh_config_file(); //Refreshes data whenever a change is saved by user in the GUI.
-    const VFIConfigurationFile::DataV3* find_constraint(const QString& tag);
-    const VFIConfigurationFile::ROBOT_ENTITY* find_robot_entity(const QString& name);
-    const VFIConfigurationFile::ENVIRONMENT_ENTITY* find_environment_entity(const QString& name);
-    
+
+    QStringList find_entities_on_line(const VFIConfigurationFile::ROBOT_ENTITY& entity_line);
+    QStringList find_entities_on_line(const VFIConfigurationFile::ENVIRONMENT_ENTITY& entity_line);
+
 };
 
