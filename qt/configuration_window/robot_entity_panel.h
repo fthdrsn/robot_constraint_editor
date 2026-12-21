@@ -62,7 +62,8 @@ private:
     const QStringList ATTACHED_DIRECTIONS;
   
     void _connect_signal_to_slots();
-    void fill_comboboxes();
+    void fill_fixed_comboboxes();
+    void reload_data_inside(const QString& entity_name_to_reload);
 
 };
 

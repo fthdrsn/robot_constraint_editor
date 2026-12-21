@@ -47,6 +47,7 @@ RobotEntityPanel::RobotEntityPanel(RobotConstraintEditor& rce, QWidget *parent)
     ui->robot_entity_enable_checkBox->setChecked(false);
     //Disable the content of the robot entity, environment entity and constraint group boxes until the user enables them
     robot_entity_enable_toggled(false);
+    fill_fixed_comboboxes();
     _connect_signal_to_slots();
 }
 
@@ -73,16 +74,9 @@ void RobotEntityPanel::_connect_signal_to_slots()
 
 }
 
-void RobotEntityPanel::fill_comboboxes()
+void RobotEntityPanel::fill_fixed_comboboxes()
 {
-    //Fill combobox for the robot entities
-    ui->robot_entity_comboBox->clear();
-
-    ui->robot_entity_comboBox->addItem("Select a robot entity");
-    ui->robot_entity_comboBox->addItems(gui_utils::vec_to_qstringlist(rce_.get_robot_entity_names()));
-    
-    ui->robot_entity_attached_direction_comboBox->clear();
-    ui->robot_entity_attached_direction_comboBox->addItems(ATTACHED_DIRECTIONS);
+    gui_utils::set_combobox_items(ui->robot_entity_attached_direction_comboBox, ATTACHED_DIRECTIONS, {});
 }
 
 void RobotEntityPanel::robot_entity_comboBox_changed(QString entity_name)
@@ -151,11 +145,10 @@ void RobotEntityPanel::robot_entity_replace_button_clicked()
             "Configuration Error",
             QString::fromStdString(e.what())
         );
-
-        return;
+        reload_data_inside(entity_name); //Refreshes the robot entity panel with the data from the newly loaded file
     }
-    RobotEntityPanel::reload_data(); //Refreshes the robot entity panel with the data from the newly loaded file
-    RobotEntityPanel::document_changed(); //Emit signal to notify that the document has changed
+    reload_data_inside(ui->robot_entity_name_lineEdit->text()); //Refreshes the robot entity panel with the data from the newly loaded file
+    document_changed(); //Emit signal to notify that the document has changed
 }
 
 void RobotEntityPanel::robot_entity_delete_button_clicked()
@@ -184,15 +177,27 @@ void RobotEntityPanel::robot_entity_delete_button_clicked()
 
             return;
         }   
-            RobotEntityPanel::reload_data();
-            RobotEntityPanel::document_changed(); //Emit signal to notify that the document has changed
+            reload_data_inside(QString("Select a robot entity")); //Refreshes the robot entity panel with the data from the newly loaded file
+            document_changed(); //Emit signal to notify that the document has changed
         }
 }
 
+
+
+void RobotEntityPanel::reload_data_inside(const QString& entity_name_to_reload)
+{   
+
+    QStringList entity_names= {"Select a robot entity"};
+    entity_names.append(gui_utils::vec_to_qstringlist(rce_.get_robot_entity_names()));
+    gui_utils::set_combobox_items(ui->robot_entity_comboBox, entity_names, entity_name_to_reload);
+    RobotEntityPanel::robot_entity_comboBox_changed(ui->robot_entity_comboBox->currentText());
+
+}
 void RobotEntityPanel::reload_data()
 {   
-    fill_comboboxes();
+    reload_data_inside(ui->robot_entity_comboBox->currentText());
 }
+
 
 
 
