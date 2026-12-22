@@ -39,15 +39,14 @@ RobotEntityPanel::RobotEntityPanel(RobotConstraintEditor& rce, QWidget *parent)
     : QWidget{parent}
     , ui{new Ui::RobotEntityPanel}
     , rce_(rce)
-    , ATTACHED_DIRECTIONS(gui_utils::vec_to_qstringlist(VFIConfigurationFileV3::get_valid_attached_directions()))
 {
     ui->setupUi(this);
-
+    robot_entity_info_form_ = new RobotEntityInfoForm(this);
+    ui->robotEntityVerticalLayout->insertWidget(2, robot_entity_info_form_);
     ui->robot_entity_enable_checkBox->setVisible(false);
-    ui->robot_entity_enable_checkBox->setChecked(false);
-    //Disable the content of the robot entity, environment entity and constraint group boxes until the user enables them
     robot_entity_enable_toggled(false);
-    fill_fixed_comboboxes();
+    //Disable the content of the robot entity, environment entity and constraint group boxes until the user enables them
+ 
     _connect_signal_to_slots();
 }
 
@@ -57,6 +56,7 @@ RobotEntityPanel::RobotEntityPanel(RobotConstraintEditor& rce, QWidget *parent)
 RobotEntityPanel::~RobotEntityPanel()
 {
     delete ui;
+    delete robot_entity_info_form_;
 }
 
 /**
@@ -74,44 +74,29 @@ void RobotEntityPanel::_connect_signal_to_slots()
 
 }
 
-void RobotEntityPanel::fill_fixed_comboboxes()
-{
-    gui_utils::set_combobox_items(ui->robot_entity_attached_direction_comboBox, ATTACHED_DIRECTIONS, {});
-}
-
 void RobotEntityPanel::robot_entity_comboBox_changed(QString entity_name)
 {   //User selected a robot entity from the comboobx
     if (entity_name == "Select a robot entity") {
-        ui->robot_entityInfoGroupBox->setVisible(false);
+        robot_entity_info_form_->setVisible(false);
         ui->robot_entity_enable_checkBox->setVisible(false);
         ui->robot_entity_enable_checkBox->setChecked(false);
         return;
     }
     const VFIConfigurationFile::ROBOT_ENTITY* robot_entity = rce_.find_robot_entity(entity_name.toStdString());
     if (!robot_entity) {
-        ui->robot_entityInfoGroupBox->setVisible(false);
+        robot_entity_info_form_->setVisible(false);
         ui->robot_entity_enable_checkBox->setVisible(false);
         ui->robot_entity_enable_checkBox->setChecked(false);
         return;
     }
-    ui->robot_entityInfoGroupBox->setVisible(true);
+    robot_entity_info_form_->setVisible(true);
     ui->robot_entity_enable_checkBox->setVisible(true);
-    ui->robot_entity_name_lineEdit->setText(QString::fromStdString(robot_entity->name));
-    ui->robot_entity_robot_index_spinBox->setValue(robot_entity->robot_index);
-    ui->robot_entity_joint_index_spinBox->setValue(robot_entity->joint_index);
-    ui->robot_entity_translation_x_doubleSpinBox->setValue(robot_entity->offset.translation[0]);
-    ui->robot_entity_translation_y_doubleSpinBox->setValue(robot_entity->offset.translation[1]);
-    ui->robot_entity_translation_z_doubleSpinBox->setValue(robot_entity->offset.translation[2]);
-    ui->robot_entity_rotation_w_doubleSpinBox->setValue(robot_entity->offset.rotation[0]);
-    ui->robot_entity_rotation_x_doubleSpinBox->setValue(robot_entity->offset.rotation[1]);
-    ui->robot_entity_rotation_y_doubleSpinBox->setValue(robot_entity->offset.rotation[2]);
-    ui->robot_entity_rotation_z_doubleSpinBox->setValue(robot_entity->offset.rotation[3]);
-    ui->robot_entity_attached_direction_comboBox->setCurrentText(QString::fromStdString(robot_entity->attached_direction));
+    robot_entity_info_form_->set_entity_data(*robot_entity);
 }
 
 void RobotEntityPanel::robot_entity_enable_toggled(bool checked)
 {
-    ui->robot_entityInfoGroupBox->setEnabled(checked);
+    robot_entity_info_form_->set_editable(checked);
     ui->robot_entity_replace_deleteQwidget->setVisible(checked);
 }
 
@@ -121,18 +106,8 @@ void RobotEntityPanel::robot_entity_replace_button_clicked()
     QString entity_name = ui->robot_entity_comboBox->currentText();
 
     //Create a new robot entity object and fill it with the data from the GUI fields
-    VFIConfigurationFile::ROBOT_ENTITY robot_entity;
-    robot_entity.name = ui->robot_entity_name_lineEdit->text().toStdString();
-    robot_entity.robot_index = ui->robot_entity_robot_index_spinBox->value();
-    robot_entity.joint_index = ui->robot_entity_joint_index_spinBox->value();
-    robot_entity.offset.translation[0] = ui->robot_entity_translation_x_doubleSpinBox->value();
-    robot_entity.offset.translation[1] = ui->robot_entity_translation_y_doubleSpinBox->value();
-    robot_entity.offset.translation[2] = ui->robot_entity_translation_z_doubleSpinBox->value();
-    robot_entity.offset.rotation[0] = ui->robot_entity_rotation_w_doubleSpinBox->value();
-    robot_entity.offset.rotation[1] = ui->robot_entity_rotation_x_doubleSpinBox->value();
-    robot_entity.offset.rotation[2] = ui->robot_entity_rotation_y_doubleSpinBox->value();
-    robot_entity.offset.rotation[3] = ui->robot_entity_rotation_z_doubleSpinBox->value();
-    robot_entity.attached_direction = ui->robot_entity_attached_direction_comboBox->currentText().toStdString();
+    VFIConfigurationFile::ROBOT_ENTITY robot_entity= robot_entity_info_form_->get_entity_data();
+  
     // Use the rce_ to update the robot entity in the document
     try{
 
@@ -146,8 +121,9 @@ void RobotEntityPanel::robot_entity_replace_button_clicked()
             QString::fromStdString(e.what())
         );
         reload_data_inside(entity_name); //Refreshes the robot entity panel with the data from the newly loaded file
+        return;
     }
-    reload_data_inside(ui->robot_entity_name_lineEdit->text()); //Refreshes the robot entity panel with the data from the newly loaded file
+    reload_data_inside(QString::fromStdString(robot_entity.name)); //Refreshes the robot entity panel with the data from the newly loaded file
     document_changed(); //Emit signal to notify that the document has changed
 }
 

@@ -29,6 +29,8 @@
 #include <QMessageBox>
 #include "gui_utils.h"
 #include <dqrobotics_extensions/robot_constraint_editor/robot_constraint_editor.hpp>
+#include "environment_entity_info_form.h"
+
 QT_BEGIN_NAMESPACE
 using namespace DQ_robotics_extensions;
 namespace Ui {
@@ -45,10 +47,10 @@ public:
     ~EnvironmentEntityPanel();
 
 private slots:
-    void environment_entity_comboBox_changed(QString entity_name); //Triggered when user changes robot entity using respective comboBox
-    void environment_entity_enable_toggled(bool checked); //Triggered when user toggles the enable checkbox for robot entity
-    void environment_entity_replace_button_clicked(); //Triggered when user clicks the replace button for robot entity
-    void environment_entity_delete_button_clicked(); //Triggered when user clicks the delete button for robot entity
+    void environment_entity_comboBox_changed(QString entity_name); //Triggered when user changes environment entity using respective comboBox
+    void environment_entity_enable_toggled(bool checked); //Triggered when user toggles the enable checkbox for environment entity
+    void environment_entity_replace_button_clicked(); //Triggered when user clicks the replace button for environment entity
+    void environment_entity_delete_button_clicked(); //Triggered when user clicks the delete button for environment entity
 
 public slots:
     void reload_data(); //Refreshes the config file and updates the GUI fields accordingly
@@ -59,10 +61,9 @@ signals:
 private:
     Ui::EnvironmentEntityPanel *ui;
     RobotConstraintEditor& rce_;
-    const QStringList ATTACHED_DIRECTIONS;
-  
+    EnvironmentEntityInfoForm* environment_entity_info_form_;
+
     void _connect_signal_to_slots();
-    void fill_fixed_comboboxes();
     void reload_data_inside(const QString& entity_name_to_reload);
 
 };

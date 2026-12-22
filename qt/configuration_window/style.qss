@@ -56,3 +56,17 @@ QLabel {
     background-position: bottom right;     /* or: center, top left, … */
     background-origin: content;            /* respects the box's padding */
 }
+
+QPushButton[variant="add"] {
+    qproperty-icon: url(:/icons/plus.svg);
+    qproperty-iconSize: 18px 18px;
+    background: transparent;
+    border: 2px solid #16a34a;
+    border-radius: 6px;
+    padding: 0;
+    min-width: 30px;  max-width: 30px;
+    min-height: 30px; max-height: 30px;
+}
+QPushButton[variant="add"]:hover   { background: #dcfce7; border-color: #16a34a; }
+QPushButton[variant="add"]:pressed { background: #bbf7d0; }
+QPushButton[variant="add"]:disabled { border-color: #e5e7eb; }

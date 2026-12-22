@@ -3,5 +3,6 @@
         <file>style.qss</file>
         <file>icons/adorno_lab_logo_stacked.svg</file>
         <file>icons/watermark_stacked_260.png</file>
+        <file>icons/plus.svg</file>
     </qresource>
 </RCC>

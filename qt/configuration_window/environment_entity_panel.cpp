@@ -39,15 +39,13 @@ EnvironmentEntityPanel::EnvironmentEntityPanel(RobotConstraintEditor& rce, QWidg
     : QWidget{parent}
     , ui{new Ui::EnvironmentEntityPanel}
     , rce_(rce)
-    , ATTACHED_DIRECTIONS(gui_utils::vec_to_qstringlist(VFIConfigurationFileV3::get_valid_attached_directions()))
 {
     ui->setupUi(this);
-
+    environment_entity_info_form_ = new EnvironmentEntityInfoForm(this);
+    ui->environmentEntityVerticalLayout->insertWidget(2, environment_entity_info_form_);
     ui->environment_entity_enable_checkBox->setVisible(false);
-    ui->environment_entity_enable_checkBox->setChecked(false);
-    //Disable the content of the robot entity, environment entity and constraint group boxes until the user enables them
     environment_entity_enable_toggled(false);
-    fill_fixed_comboboxes();
+ 
     _connect_signal_to_slots();
 }
 
@@ -57,6 +55,7 @@ EnvironmentEntityPanel::EnvironmentEntityPanel(RobotConstraintEditor& rce, QWidg
 EnvironmentEntityPanel::~EnvironmentEntityPanel()
 {
     delete ui;
+    delete environment_entity_info_form_;
 }
 
 /**
@@ -74,43 +73,29 @@ void EnvironmentEntityPanel::_connect_signal_to_slots()
 
 }
 
-void EnvironmentEntityPanel::fill_fixed_comboboxes()
-{
-    gui_utils::set_combobox_items(ui->environment_entity_attached_direction_comboBox, ATTACHED_DIRECTIONS, {});
-
-}
-
 void EnvironmentEntityPanel::environment_entity_comboBox_changed(QString entity_name)
 {   //User selected a environment entity from the comboobx
-    if (entity_name == "Select a environment entity") {
-        ui->environment_entityInfoGroupBox->setVisible(false);
+    if (entity_name == "Select an environment entity") {
+        environment_entity_info_form_->setVisible(false);
         ui->environment_entity_enable_checkBox->setVisible(false);
         ui->environment_entity_enable_checkBox->setChecked(false);
         return;
     }
     const VFIConfigurationFile::ENVIRONMENT_ENTITY* environment_entity = rce_.find_environment_entity(entity_name.toStdString());
     if (!environment_entity) {
-        ui->environment_entityInfoGroupBox->setVisible(false);
+        environment_entity_info_form_->setVisible(false);
         ui->environment_entity_enable_checkBox->setVisible(false);
         ui->environment_entity_enable_checkBox->setChecked(false);
         return;
     }
-    ui->environment_entityInfoGroupBox->setVisible(true);
+    environment_entity_info_form_->setVisible(true);
     ui->environment_entity_enable_checkBox->setVisible(true);
-    ui->environment_entity_name_lineEdit->setText(QString::fromStdString(environment_entity->name));
-    ui->environment_entity_translation_x_doubleSpinBox->setValue(environment_entity->pose.translation[0]);
-    ui->environment_entity_translation_y_doubleSpinBox->setValue(environment_entity->pose.translation[1]);
-    ui->environment_entity_translation_z_doubleSpinBox->setValue(environment_entity->pose.translation[2]);
-    ui->environment_entity_rotation_w_doubleSpinBox->setValue(environment_entity->pose.rotation[0]);
-    ui->environment_entity_rotation_x_doubleSpinBox->setValue(environment_entity->pose.rotation[1]);
-    ui->environment_entity_rotation_y_doubleSpinBox->setValue(environment_entity->pose.rotation[2]);
-    ui->environment_entity_rotation_z_doubleSpinBox->setValue(environment_entity->pose.rotation[3]);
-    ui->environment_entity_attached_direction_comboBox->setCurrentText(QString::fromStdString(environment_entity->attached_direction));
+    environment_entity_info_form_->set_entity_data(*environment_entity);
 }
 
 void EnvironmentEntityPanel::environment_entity_enable_toggled(bool checked)
 {
-    ui->environment_entityInfoGroupBox->setEnabled(checked);
+    environment_entity_info_form_->set_editable(checked);
     ui->environment_entity_replace_deleteQwidget->setVisible(checked);
 }
 
@@ -120,17 +105,9 @@ void EnvironmentEntityPanel::environment_entity_replace_button_clicked()
     QString entity_name = ui->environment_entity_comboBox->currentText();
 
     //Create a new environment entity object and fill it with the data from the GUI fields
-    VFIConfigurationFile::ENVIRONMENT_ENTITY environment_entity;
-    environment_entity.name = ui->environment_entity_name_lineEdit->text().toStdString();
-    environment_entity.pose.translation[0] = ui->environment_entity_translation_x_doubleSpinBox->value();
-    environment_entity.pose.translation[1] = ui->environment_entity_translation_y_doubleSpinBox->value();
-    environment_entity.pose.translation[2] = ui->environment_entity_translation_z_doubleSpinBox->value();
-    environment_entity.pose.rotation[0] = ui->environment_entity_rotation_w_doubleSpinBox->value();
-    environment_entity.pose.rotation[1] = ui->environment_entity_rotation_x_doubleSpinBox->value();
-    environment_entity.pose.rotation[2] = ui->environment_entity_rotation_y_doubleSpinBox->value();
-    environment_entity.pose.rotation[3] = ui->environment_entity_rotation_z_doubleSpinBox->value();
-    environment_entity.attached_direction = ui->environment_entity_attached_direction_comboBox->currentText().toStdString();
-    // Use the rce_ to update the environment entity in the document
+    VFIConfigurationFile::ENVIRONMENT_ENTITY environment_entity= environment_entity_info_form_->get_entity_data();
+  
+    // Use the rce_ to update the robot entity in the document
     try{
 
     rce_.replace_environment_entity(entity_name.toStdString(), environment_entity);
@@ -142,12 +119,12 @@ void EnvironmentEntityPanel::environment_entity_replace_button_clicked()
             "Configuration Error",
             QString::fromStdString(e.what())
         );
-    reload_data_inside(entity_name); //Refreshes the environment entity panel with the data from the newly loaded file
+        reload_data_inside(entity_name); //Refreshes the robot entity panel with the data from the newly loaded file
+        return;
     }
-   
-    reload_data_inside(ui->environment_entity_name_lineEdit->text()); //Refreshes the environment entity panel with the data from the newly loaded file
-    document_changed(); //Emit signal to notify that the document has changed
-  }
+    reload_data_inside(QString::fromStdString(environment_entity.name)); //Refreshes the robot entity panel with the data from the newly loaded file
+    emit document_changed(); //Emit signal to notify that the document has changed
+}
 
 void EnvironmentEntityPanel::environment_entity_delete_button_clicked()
 {
@@ -175,10 +152,13 @@ void EnvironmentEntityPanel::environment_entity_delete_button_clicked()
 
             return;
         }   
-            reload_data_inside(QString("Select an environment entity"));
-            document_changed(); //Emit signal to notify that the document has changed
+            reload_data_inside(QString("Select an environment entity")); //Refreshes the environment entity panel with the data from the newly loaded file
+            emit document_changed(); //Emit signal to notify that the document has changed
         }
 }
+
+
+
 
 void EnvironmentEntityPanel::reload_data_inside(const QString& entity_name_to_reload)
 {   
@@ -186,13 +166,14 @@ void EnvironmentEntityPanel::reload_data_inside(const QString& entity_name_to_re
     QStringList entity_names= {"Select an environment entity"};
     entity_names.append(gui_utils::vec_to_qstringlist(rce_.get_environment_entity_names()));
     gui_utils::set_combobox_items(ui->environment_entity_comboBox, entity_names, entity_name_to_reload);
-    EnvironmentEntityPanel::environment_entity_comboBox_changed(ui->environment_entity_comboBox->currentText());
+    environment_entity_comboBox_changed(ui->environment_entity_comboBox->currentText());
 
 }
 void EnvironmentEntityPanel::reload_data()
 {   
     reload_data_inside(ui->environment_entity_comboBox->currentText());
 }
+
 
 
 

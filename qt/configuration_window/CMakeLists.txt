@@ -27,12 +27,24 @@ set(PROJECT_SOURCES
         robot_entity_panel.h
         robot_entity_panel.cpp
         robot_entity_panel.ui
+        robot_entity_info_form.h
+        robot_entity_info_form.cpp
+        robot_entity_info_form.ui
         environment_entity_panel.h
         environment_entity_panel.cpp
         environment_entity_panel.ui
+        environment_entity_info_form.h
+        environment_entity_info_form.cpp
+        environment_entity_info_form.ui
+        pose_data_form.h
+        pose_data_form.cpp
+        pose_data_form.ui
         constraint_panel.h
         constraint_panel.cpp
         constraint_panel.ui
+        constraint_info_form.h
+        constraint_info_form.cpp
+        constraint_info_form.ui
         gui_utils.cpp
         gui_utils.h
         resources.qrc   

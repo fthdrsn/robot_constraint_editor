@@ -788,7 +788,7 @@ std::vector<std::string> RobotConstraintEditor::get_constraint_tags() const
  * @param name The name of the robot entity.
  * @return A pointer to the robot entity, or nullptr if it does not exist.
  */
-const VFIConfigurationFile::ROBOT_ENTITY* RobotConstraintEditor::find_robot_entity(const std::string& name)
+const VFIConfigurationFile::ROBOT_ENTITY* RobotConstraintEditor::find_robot_entity(const std::string& name) const
 {
     return impl_->_find_entity(impl_->document_v3_.robot_entities, name);
 }
@@ -798,7 +798,7 @@ const VFIConfigurationFile::ROBOT_ENTITY* RobotConstraintEditor::find_robot_enti
  * @param name The name of the environment entity.
  * @return A pointer to the environment entity, or nullptr if it does not exist.
  */
-const VFIConfigurationFile::ENVIRONMENT_ENTITY* RobotConstraintEditor::find_environment_entity(const std::string& name)
+const VFIConfigurationFile::ENVIRONMENT_ENTITY* RobotConstraintEditor::find_environment_entity(const std::string& name) const
 {
     return impl_->_find_entity(impl_->document_v3_.environment_entities, name);
 }
@@ -808,7 +808,7 @@ const VFIConfigurationFile::ENVIRONMENT_ENTITY* RobotConstraintEditor::find_envi
  * @param tag The tag of the constraint.
  * @return A pointer to the constraint, or nullptr if it does not exist.
  */
-const VFIConfigurationFile::DataV3* RobotConstraintEditor::find_constraint(const std::string& tag)
+const VFIConfigurationFile::DataV3* RobotConstraintEditor::find_constraint(const std::string& tag) const
 {
     return impl_->_find_vfi(tag);
 }
