@@ -48,6 +48,7 @@ public:
     void set_entity_data(const VFIConfigurationFile::ENVIRONMENT_ENTITY& environment_entity);
     VFIConfigurationFile::ENVIRONMENT_ENTITY get_entity_data() const;
     void set_editable(bool checked);
+    void clear();
  
 private:
     Ui::EnvironmentEntityInfoForm *ui;

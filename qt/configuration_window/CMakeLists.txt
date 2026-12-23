@@ -30,12 +30,18 @@ set(PROJECT_SOURCES
         robot_entity_info_form.h
         robot_entity_info_form.cpp
         robot_entity_info_form.ui
+        robot_entity_add_dialog.h
+        robot_entity_add_dialog.cpp
+        robot_entity_add_dialog.ui
         environment_entity_panel.h
         environment_entity_panel.cpp
         environment_entity_panel.ui
         environment_entity_info_form.h
         environment_entity_info_form.cpp
         environment_entity_info_form.ui
+        environment_entity_add_dialog.h
+        environment_entity_add_dialog.cpp
+        environment_entity_add_dialog.ui
         pose_data_form.h
         pose_data_form.cpp
         pose_data_form.ui
@@ -45,6 +51,9 @@ set(PROJECT_SOURCES
         constraint_info_form.h
         constraint_info_form.cpp
         constraint_info_form.ui
+        constraint_add_dialog.h
+        constraint_add_dialog.cpp
+        constraint_add_dialog.ui
         gui_utils.cpp
         gui_utils.h
         resources.qrc   

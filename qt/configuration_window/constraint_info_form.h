@@ -51,6 +51,7 @@ public:
     VFIConfigurationFile::DataV3 get_constraint() const;
     //void clear();
     void set_editable(bool checked);
+    void clear();
 
 private slots:
     void vfi_type_comboBox_changed(QString vfi_type); //Triggered when user changes vfi type using respective comboBox

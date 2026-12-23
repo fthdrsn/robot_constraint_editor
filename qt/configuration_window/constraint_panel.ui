@@ -34,7 +34,7 @@
           <widget class="QComboBox" name="constraint_comboBox"/>
          </item>
          <item>
-          <widget class="QPushButton" name="pushButton">
+          <widget class="QPushButton" name="constraint_addQPushButton">
            <property name="text">
             <string/>
            </property>

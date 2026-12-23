@@ -79,6 +79,18 @@ VFIConfigurationFile::POSE PoseDataForm::get_pose_data() const
     return pose_data;
 }
 
+ VFIConfigurationFile::POSE PoseDataForm::get_default_pose_data()
+{
+    VFIConfigurationFile::POSE pose{};     // {} sets every number to 0
+    pose.rotation = {1.0, 0.0, 0.0, 0.0};  // identity rotation: w = 1
+    return pose;
+}
+
+void PoseDataForm::clear()
+{
+    set_pose_data(get_default_pose_data());
+}
+
 
 
 

@@ -48,6 +48,7 @@ public:
     void set_entity_data(const VFIConfigurationFile::ROBOT_ENTITY& robot_entity);
     VFIConfigurationFile::ROBOT_ENTITY get_entity_data() const;
     void set_editable(bool checked);
+    void clear();
  
 private:
     Ui::RobotEntityInfoForm *ui;

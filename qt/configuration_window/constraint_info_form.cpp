@@ -222,6 +222,10 @@ void ConstraintInfoForm::constraint_second_entity_comboBox_changed(QString entit
     constraint_second_primitive_type_comboBox_changed(primitive_type);
 }
 
+/**
+ * @brief ConstraintInfoForm::get_constraint gets the data for the constraint
+ * @return the constraint data
+ */
 VFIConfigurationFile::DataV3 ConstraintInfoForm::get_constraint() const
 {
    QString vfi_type = ui->constraint_vfi_type_comboBox->currentText();
@@ -302,6 +306,9 @@ QStringList  ConstraintInfoForm::find_entities_on_line(const VFIConfigurationFil
     return entities_on_line;
 }
 
+/**
+ * @brief ConstraintInfoForm::fill_fixed_comboboxes fills the fixed comboboxes in the GUI with the valid values for VFI types, directions, and primitive types.
+ */
 void ConstraintInfoForm::fill_fixed_comboboxes()
 {
     
@@ -317,6 +324,10 @@ void ConstraintInfoForm::fill_fixed_comboboxes()
     gui_utils::set_combobox_items(second_entity_widgets_.primitive_type, PRIMITIVE_TYPES, {});
 
 }
+
+/**
+ * @brief ConstraintInfoForm::init_constraint_panel set the extra fields for line segment primitive type to be hidden. 
+ */
 void ConstraintInfoForm::init_constraint_panel()
 {
 
@@ -327,6 +338,11 @@ void ConstraintInfoForm::init_constraint_panel()
     second_entity_widgets_.point_label->setHidden(true);
 }
 
+
+/**
+ * @brief ConstraintInfoForm::fill_common_constraint_fields fills the common constraint fields in the GUI based on the given VFIConfigurationFile::DataV3 constraint data.
+ * @param vfi The VFIConfigurationFile::DataV3 constraint data
+ */
 void ConstraintInfoForm::fill_common_constraint_fields(const VFIConfigurationFile::DataV3& vfi)
 {
     const VFIConfigurationFile::BASE_DATA& vfi_base = std::visit([](const auto& data) -> const VFIConfigurationFile::BASE_DATA& { return data; }, vfi);
@@ -340,6 +356,10 @@ void ConstraintInfoForm::fill_common_constraint_fields(const VFIConfigurationFil
       
 }
 
+/**
+ * @brief ConstraintInfoForm::read_common_constraint_fields reads the common constraint fields from the GUI and fills the given BASE_DATA structure.
+ * @param vfi The BASE_DATA structure to fill with the common constraint fields from the GUI
+ */
 void ConstraintInfoForm::read_common_constraint_fields(VFIConfigurationFile::BASE_DATA& vfi) const
 {
     vfi.tag = ui->constraint_tag_lineEdit->text().toStdString();
@@ -350,7 +370,11 @@ void ConstraintInfoForm::read_common_constraint_fields(VFIConfigurationFile::BAS
     vfi.direction = ui->constraint_direction_comboBox->currentText().toStdString();
 }
 
-
+/**
+ * @brief ConstraintInfoForm::get_entity_names_by_primitive_type returns a vector of entity names based on the primitive type.
+ * @param entity_widgets The EntityDataWidgets containing the relevant combo boxes.
+ * @return std::vector<std::string> of entity names based on the primitive type
+ */
 void ConstraintInfoForm::fill_entity(const VFIConfigurationFile::ENVIRONMENT_TO_ROBOT_DATA_V3& v)
 {
      
@@ -385,6 +409,11 @@ void ConstraintInfoForm::fill_entity(const VFIConfigurationFile::ENVIRONMENT_TO_
     }
 }
 
+/**
+ * @brief ConstraintInfoForm::fill_entity fills the entity fields in the GUI based on the given ROBOT_TO_ROBOT_DATA_V3 constraint data.
+ * It sets the primitive types and main entities for both first and second entities, and if the primitive type is LINESEGMENT, it also fills the point1 and point2 comboBoxes with the entities that are on the same line as the main entity.
+ * @param v The ROBOT_TO_ROBOT_DATA_V3 constraint data
+ */
 void ConstraintInfoForm::fill_entity(const VFIConfigurationFile::ROBOT_TO_ROBOT_DATA_V3& v)
 {
     first_entity_widgets_.primitive_type->setCurrentText(QString::fromStdString(v.entity_one_primitive_type));
@@ -417,6 +446,14 @@ void ConstraintInfoForm::fill_entity(const VFIConfigurationFile::ROBOT_TO_ROBOT_
     }
 }
 
+/**
+ * @brief ConstraintInfoForm::fill_linesegment_extra_entities fills the extra fields for LINESEGMENT primitive type in the GUI.
+ * It sets the point1 and point2 comboBoxes with the entities that are on the same line as the main entity (line entity).
+ * @param entity_widgets The EntityDataWidgets containing the relevant combo boxes.
+ * @param entities_on_line The list of entity names that are on the same line as the main entity.
+ * @param point1 The name of the first point entity to be selected in the point1 comboBox.
+ * @param point2 The name of the second point entity to be selected in the point2 comboBox.
+ */
 void ConstraintInfoForm::fill_linesegment_extra_entities(const EntityDataWidgets& entity_widgets, const QStringList& entities_on_line, const QString& point1, const QString& point2)
 {
     entity_widgets.point_rows->setHidden(false);
@@ -425,6 +462,12 @@ void ConstraintInfoForm::fill_linesegment_extra_entities(const EntityDataWidgets
     gui_utils::set_combobox_items(entity_widgets.point2, entities_on_line, point2);
 }
 
+/**
+ * @brief ConstraintInfoForm::get_entity_names_by_primitive_type returns a vector of entity names based on the primitive type.
+ * If the primitive type is LINESEGMENT, it returns the main entity and the two points. Otherwise, it returns only the main entity.
+ * @param entity_widgets The EntityDataWidgets containing the relevant combo boxes.
+ * @return std::vector<std::string> of entity names.
+ */
 std::vector<std::string> ConstraintInfoForm::get_entity_names_by_primitive_type(const EntityDataWidgets& entity_widgets) const
 {
     if(entity_widgets.primitive_type->currentText() == "LINESEGMENT")
@@ -436,9 +479,37 @@ std::vector<std::string> ConstraintInfoForm::get_entity_names_by_primitive_type(
         return {entity_widgets.main_entity->currentText().toStdString()};
     }
 }
-   
+/**
+ * @brief ConstraintInfoForm::set_editable sets the form to be editable or not
+ * @param checked true if the form should be editable, false otherwise
+ */
 void ConstraintInfoForm::set_editable(bool checked){
     ui->constraint_info_GroupBox->setEnabled(checked);
+}
+
+/**
+ * @brief ConstraintInfoForm::clear clears the form and sets default values for the constraint fields.
+ * It also calls set_constraint with default values to trigger the logic for filling the first and second entity comboboxes based on the vfi type.
+ */
+
+void ConstraintInfoForm::clear()
+{
+    // Fill the form with default values and call set_constraint
+    // set_constraint is needed to be called to trigger the logic for filling the first and 
+    // second entity comboboxes based on the vfi type.
+    VFIConfigurationFile::ENVIRONMENT_TO_ROBOT_DATA_V3 default_constraint;
+    default_constraint.tag = "";
+    default_constraint.vfi_type = VFI_TYPES[0].toStdString(); // Default to ROBOT_TO_ROBOT
+    default_constraint.vfi_gain = 0.0;
+    default_constraint.safe_distance = 0.0;
+    default_constraint.buffer = 0.0;
+    default_constraint.direction = DIRECTIONS[0].toStdString(); // Default to first direction
+    default_constraint.entity_environment_primitive_type = PRIMITIVE_TYPES[0].toStdString(); // Default to first primitive type
+    default_constraint.entity_environment = {""}; // Default to empty entity name
+    default_constraint.entity_robot_primitive_type = PRIMITIVE_TYPES[0].toStdString(); // Default to first primitive type
+    default_constraint.entity_robot = {""};
+    set_constraint(default_constraint);
+    
 }
 
 

@@ -46,7 +46,7 @@
           <widget class="QComboBox" name="environment_entity_comboBox"/>
          </item>
          <item>
-          <widget class="QPushButton" name="pushButton">
+          <widget class="QPushButton" name="environment_entity_addQPushButton">
            <property name="text">
             <string/>
            </property>

@@ -67,6 +67,7 @@ void ConstraintPanel::_connect_signal_to_slots()
     QObject::connect(ui->constraint_enable_checkBox, &QCheckBox::toggled, this, &ConstraintPanel::constraint_enable_toggled);
     QObject::connect(ui->constraint_replaceQPushButton, &QPushButton::clicked, this, &ConstraintPanel::constraint_replace_button_clicked);
     QObject::connect(ui->constraint_deleteQPushButton, &QPushButton::clicked, this, &ConstraintPanel::constraint_delete_button_clicked);
+    QObject::connect(ui->constraint_addQPushButton, &QPushButton::clicked, this, &ConstraintPanel::constraint_add_button_clicked);
 
 }
 
@@ -166,7 +167,27 @@ void ConstraintPanel::init_constraint_panel()
     constraint_info_form_->setVisible(false);
     ui->constraint_enable_checkBox->setVisible(false);
     ui->constraint_enable_checkBox->setChecked(false);
+}
 
+void ConstraintPanel::constraint_add_button_clicked()
+{
+    //Triggered when user clicks the add button for constraint
+    AddConstraintDialog dialog(rce_, this);
+    if (dialog.exec() == QDialog::Accepted) {
+        try {
+            VFIConfigurationFile::DataV3 new_constraint = dialog.get_constraint_data();
+            rce_.add_data(new_constraint);
+            std::string new_tag = std::visit([](const auto& arg) { return arg.tag; }, new_constraint);
+            reload_data_inside(QString::fromStdString(new_tag)); //Refreshes the config file and updates the GUI fields accordingly
+            emit document_changed(); //Emit signal to notify that the document has changed
+        } catch (const std::exception& e) {
+            QMessageBox::critical(
+                this,
+                "Configuration Error",
+                QString::fromStdString(e.what())
+            );
+        }
+    }
 }
 
 

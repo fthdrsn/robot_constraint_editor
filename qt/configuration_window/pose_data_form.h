@@ -46,6 +46,8 @@ public:
 
     void set_pose_data(const VFIConfigurationFile::POSE& pose_data);
     VFIConfigurationFile::POSE get_pose_data() const;
+    static VFIConfigurationFile::POSE get_default_pose_data();
+    void clear();
  
 private:
     Ui::PoseDataForm *ui;

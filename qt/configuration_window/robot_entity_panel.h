@@ -30,6 +30,7 @@
 #include "gui_utils.h"
 #include <dqrobotics_extensions/robot_constraint_editor/robot_constraint_editor.hpp>
 #include "robot_entity_info_form.h"
+#include "robot_entity_add_dialog.h"
 
 QT_BEGIN_NAMESPACE
 using namespace DQ_robotics_extensions;
@@ -51,6 +52,7 @@ private slots:
     void robot_entity_enable_toggled(bool checked); //Triggered when user toggles the enable checkbox for robot entity
     void robot_entity_replace_button_clicked(); //Triggered when user clicks the replace button for robot entity
     void robot_entity_delete_button_clicked(); //Triggered when user clicks the delete button for robot entity
+    void robot_entity_add_button_clicked(); //Triggered when user clicks the add button for robot entity
 
 public slots:
     void reload_data(); //Refreshes the config file and updates the GUI fields accordingly
@@ -62,7 +64,7 @@ private:
     Ui::RobotEntityPanel *ui;
     RobotConstraintEditor& rce_;
     RobotEntityInfoForm* robot_entity_info_form_;
-
+   
     void _connect_signal_to_slots();
     void reload_data_inside(const QString& entity_name_to_reload);
 

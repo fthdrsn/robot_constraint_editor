@@ -78,6 +78,13 @@ void EnvironmentEntityInfoForm::set_editable(bool checked){
     ui->environment_entityInfoGroupBox->setEnabled(checked);
 }
 
+void EnvironmentEntityInfoForm::clear()
+{
+    ui->environment_entity_name_lineEdit->clear();
+    pose_data_form_->clear();
+    ui->environment_entity_attached_direction_comboBox->setCurrentIndex(0);
+}
+
 
 
 

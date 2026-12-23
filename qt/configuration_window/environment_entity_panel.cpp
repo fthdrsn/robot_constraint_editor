@@ -70,7 +70,7 @@ void EnvironmentEntityPanel::_connect_signal_to_slots()
     QObject::connect(ui->environment_entity_enable_checkBox, &QCheckBox::toggled, this, &EnvironmentEntityPanel::environment_entity_enable_toggled);
     QObject::connect(ui->environment_entity_replaceQPushButton, &QPushButton::clicked, this, &EnvironmentEntityPanel::environment_entity_replace_button_clicked);
     QObject::connect(ui->environment_entity_deleteQPushButton, &QPushButton::clicked, this, &EnvironmentEntityPanel::environment_entity_delete_button_clicked);
-
+    QObject::connect(ui->environment_entity_addQPushButton, &QPushButton::clicked, this, &EnvironmentEntityPanel::environment_entity_add_button_clicked);
 }
 
 void EnvironmentEntityPanel::environment_entity_comboBox_changed(QString entity_name)
@@ -172,6 +172,25 @@ void EnvironmentEntityPanel::reload_data_inside(const QString& entity_name_to_re
 void EnvironmentEntityPanel::reload_data()
 {   
     reload_data_inside(ui->environment_entity_comboBox->currentText());
+}
+
+void EnvironmentEntityPanel::environment_entity_add_button_clicked(){
+    
+    AddEnvironmentEntityDialog dialog(this);
+    while (dialog.exec() == QDialog::Accepted) {
+        try {
+            const auto new_entity = dialog.get_entity_data();
+            rce_.add_environment_entity(new_entity);
+            reload_data_inside(QString::fromStdString(new_entity.name));
+            emit document_changed();
+            return;                
+        }
+        catch (const std::exception& e) {
+            QMessageBox::critical(this, "Configuration Error", QString::fromStdString(e.what()));
+            
+        }
+    }
+
 }
 
 

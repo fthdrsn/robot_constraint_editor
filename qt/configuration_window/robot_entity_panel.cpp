@@ -71,6 +71,7 @@ void RobotEntityPanel::_connect_signal_to_slots()
     QObject::connect(ui->robot_entity_enable_checkBox, &QCheckBox::toggled, this, &RobotEntityPanel::robot_entity_enable_toggled);
     QObject::connect(ui->robot_entity_replaceQPushButton, &QPushButton::clicked, this, &RobotEntityPanel::robot_entity_replace_button_clicked);
     QObject::connect(ui->robot_entity_deleteQPushButton, &QPushButton::clicked, this, &RobotEntityPanel::robot_entity_delete_button_clicked);
+    QObject::connect(ui->robot_entity_addQPushButton, &QPushButton::clicked, this, &RobotEntityPanel::robot_entity_add_button_clicked);
 
 }
 
@@ -124,7 +125,7 @@ void RobotEntityPanel::robot_entity_replace_button_clicked()
         return;
     }
     reload_data_inside(QString::fromStdString(robot_entity.name)); //Refreshes the robot entity panel with the data from the newly loaded file
-    document_changed(); //Emit signal to notify that the document has changed
+    emit document_changed(); //Emit signal to notify that the document has changed
 }
 
 void RobotEntityPanel::robot_entity_delete_button_clicked()
@@ -154,7 +155,7 @@ void RobotEntityPanel::robot_entity_delete_button_clicked()
             return;
         }   
             reload_data_inside(QString("Select a robot entity")); //Refreshes the robot entity panel with the data from the newly loaded file
-            document_changed(); //Emit signal to notify that the document has changed
+            emit document_changed(); //Emit signal to notify that the document has changed
         }
 }
 
@@ -172,6 +173,25 @@ void RobotEntityPanel::reload_data_inside(const QString& entity_name_to_reload)
 void RobotEntityPanel::reload_data()
 {   
     reload_data_inside(ui->robot_entity_comboBox->currentText());
+}
+
+void RobotEntityPanel::robot_entity_add_button_clicked(){
+    
+    AddRobotEntityDialog dialog(this);
+    while (dialog.exec() == QDialog::Accepted) {
+        try {
+            const auto new_entity = dialog.get_entity_data();
+            rce_.add_robot_entity(new_entity);
+            reload_data_inside(QString::fromStdString(new_entity.name));
+            emit document_changed();
+            return;                       // success: leave the loop and the function
+        }
+        catch (const std::exception& e) {
+            QMessageBox::critical(this, "Configuration Error", QString::fromStdString(e.what()));
+            // no return: the loop calls exec() again, and the dialog still holds the user's values
+        }
+    }
+
 }
 
 

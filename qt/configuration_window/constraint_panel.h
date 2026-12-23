@@ -32,6 +32,7 @@
 #include <dqrobotics_extensions/robot_constraint_editor/robot_constraint_editor.hpp>
 #include <dqrobotics/utils/DQ_Geometry.h>
 #include "constraint_info_form.h"
+#include "constraint_add_dialog.h"
 
 QT_BEGIN_NAMESPACE
 using namespace DQ_robotics_extensions;
@@ -54,6 +55,7 @@ private slots:
     void constraint_enable_toggled(bool checked); //Triggered when user toggles the enable checkbox for constraint
     void constraint_replace_button_clicked(); //Triggered when user clicks the replace button for constraint
     void constraint_delete_button_clicked(); //Triggered when user clicks the delete button for constraint
+    void constraint_add_button_clicked(); //Triggered when user clicks the add button for constraint
     
 public slots:
     void reload_data(); //Refreshes the config file and updates the GUI fields accordingly
