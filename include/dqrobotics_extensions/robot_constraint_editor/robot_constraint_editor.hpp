@@ -90,5 +90,7 @@ public:
     std::vector<std::string> get_environment_entity_names() const;
     std::vector<std::string> get_robot_entity_names() const;
     std::vector<std::string> get_constraint_tags() const;
+
+    std::string get_document_as_string() const;
 };
 }

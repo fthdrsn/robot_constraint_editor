@@ -42,12 +42,16 @@ MainWindow::MainWindow(QWidget *parent)
     robot_entity_panel_ = new RobotEntityPanel(rce_,this);
     environment_entity_panel_ = new EnvironmentEntityPanel(rce_,this);
     constraint_panel_ = new ConstraintPanel(rce_,this);
+    yaml_form_ = new YamlTextForm(rce_,this);
+
     ui->entitiesVerticalLayout->insertWidget(0, robot_entity_panel_); //Add the robot entity panel to the main window
     ui->entitiesVerticalLayout->insertWidget(1, environment_entity_panel_); //Add
-    ui->vfiGroupPanelGridLayout->addWidget(constraint_panel_, 0, 1); //Add the constraint panel to the main window
+   
+    ui->vfiGroupPanelGridLayout->replaceWidget(ui->constaint_QWidget, constraint_panel_); //Remove the constraint panel from the main window
+    ui->main_splitter->insertWidget(1, yaml_form_);
 
-    //Do not show the VFI group panel until a valid file is loaded
     ui->vfi_group_panel_GroupBox->setVisible(false);
+    yaml_form_->setVisible(false);
     _connect_signal_to_slots();
 }
 
@@ -69,6 +73,18 @@ void MainWindow::_connect_signal_to_slots()
     QObject::connect(ui->open_file_action, &QAction::triggered, this, &MainWindow::open_file_action_triggered);
     QObject::connect(robot_entity_panel_, &RobotEntityPanel::document_changed, constraint_panel_, &ConstraintPanel::reload_data);
     QObject::connect(environment_entity_panel_, &EnvironmentEntityPanel::document_changed, constraint_panel_, &ConstraintPanel::reload_data);
+    QObject::connect(ui->yaml_toggle_QPushButton, &QPushButton::clicked, this, &MainWindow::yaml_toggle_pushButton_clicked);
+    
+    // Connect the document_changed signal from the panels to the reload_data in yaml text form
+    QObject::connect(robot_entity_panel_, &RobotEntityPanel::document_changed, yaml_form_, &YamlTextForm::reload_data);
+    QObject::connect(environment_entity_panel_, &EnvironmentEntityPanel::document_changed, yaml_form_, &YamlTextForm::reload_data);
+    QObject::connect(constraint_panel_, &ConstraintPanel::document_changed, yaml_form_, &YamlTextForm::reload_data);
+    
+    // Connect the document_changed signal from the yaml_form_ to the reload_data slots of panels
+    QObject::connect(yaml_form_, &YamlTextForm::document_changed, robot_entity_panel_, &RobotEntityPanel::reload_data);
+    QObject::connect(yaml_form_, &YamlTextForm::document_changed, environment_entity_panel_, &EnvironmentEntityPanel::reload_data);
+    QObject::connect(yaml_form_, &YamlTextForm::document_changed, constraint_panel_, &ConstraintPanel::reload_data);
+
 }
 
 
@@ -93,7 +109,9 @@ void MainWindow::file_open_value_returned_from_dialog(QString file_path)
     robot_entity_panel_->reload_data(); //Refreshes the robot entity panel with the data from the newly loaded file
     environment_entity_panel_->reload_data(); //Refreshes the environment entity panel with the data from the newly loaded file
     constraint_panel_->reload_data(); //Refreshes the constraint panel with the data from the newly loaded file
+    yaml_form_->reload_data(); //Refreshes the yaml text form with the data from the newly loaded file
     ui->vfi_group_panel_GroupBox->setVisible(true);
+    yaml_form_->setVisible(true);
 }
 
 /**
@@ -111,6 +129,19 @@ void MainWindow::open_file_action_triggered()
     if (!open_file_dialog.exec())
     {
         setEnabled(1);
+    }
+}
+
+void MainWindow::yaml_toggle_pushButton_clicked()
+{
+    //Triggered when user clicks the toggle YAML button
+    if (yaml_form_->isVisible())
+    {
+        yaml_form_->setVisible(false);
+    }
+    else
+    {
+        yaml_form_->setVisible(true);
     }
 }
 

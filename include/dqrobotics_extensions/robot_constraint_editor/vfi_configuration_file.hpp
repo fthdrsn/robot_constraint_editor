@@ -187,6 +187,13 @@ public:
      * @param config_file The desired name of the file including its path and format.
      */
     virtual void save_document(const Document& document, const std::string& config_file) = 0;
+    
+    /**
+     * @brief document_to_string converts a DOCUMENT_V3 to a string.
+     * @param document The DOCUMENT_V3 to convert.
+     * @return The string representation of the document.
+     */
+    virtual std::string document_to_string(const Document& document) const = 0;
 
 };
 

@@ -70,3 +70,40 @@ QPushButton[variant="add"] {
 QPushButton[variant="add"]:hover   { background: #dcfce7; border-color: #16a34a; }
 QPushButton[variant="add"]:pressed { background: #bbf7d0; }
 QPushButton[variant="add"]:disabled { border-color: #e5e7eb; }
+
+/* YAML text editor */
+QPlainTextEdit#text_yaml_QPlainTextEdit {
+    border: 1px solid #d1d5db;          /* light grey */
+    border-radius: 8px;
+    padding: 6px;
+    background: #ffffff;
+    selection-background-color: #c7d2fe; /* light indigo */
+    selection-color: #1f2933;
+}
+
+QPlainTextEdit#text_yaml_QPlainTextEdit:focus {
+    border: 2px solid #4f46e5;          /* indigo accent while editing */
+    padding: 5px;                       /* 1px less, so the text doesn't jump when the border grows */
+}
+
+QPlainTextEdit#text_yaml_QPlainTextEdit:disabled {
+    background: #f3f4f6;
+    color: #6b7280;
+}
+
+QPushButton#yaml_toggle_QPushButton {
+    image: url(:/icons/left_arrow.svg);
+    border: none;
+    background: transparent;
+    padding: 0;
+    min-width: 24px;  max-width: 24px;
+    min-height: 24px; max-height: 24px;
+}
+QPushButton#yaml_toggle_QPushButton:checked {
+    image: url(:/icons/right_arrow.svg);
+    background: transparent;      /* stop the "pressed" look while checked */
+}
+QPushButton#yaml_toggle_QPushButton:hover {
+    background: #eef2ff;
+    border-radius: 6px;
+}

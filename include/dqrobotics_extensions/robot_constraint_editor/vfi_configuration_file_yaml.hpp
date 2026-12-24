@@ -48,6 +48,7 @@ public:
                    const bool& zero_indexed,
                    const std::string& config_file) override;
     void save_document(const Document& document, const std::string& config_file) override;
+    std::string document_to_string(const Document& document) const override;
 
 };
 }

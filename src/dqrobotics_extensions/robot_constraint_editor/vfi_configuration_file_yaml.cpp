@@ -909,5 +909,28 @@ void VFIConfigurationFileYaml::save_data(const std::vector<Data> &data,
     }
 }
 
-
+/**
+ * @brief document_to_string converts a DOCUMENT_V3 to a string.
+ * @param document The DOCUMENT_V3 to convert.
+ * @return The string representation of the document.
+ */
+std::string VFIConfigurationFileYaml::document_to_string (const Document& document) const
+{
+    std::ostringstream content;
+    if (const auto* document_v2 = std::get_if<DOCUMENT_V2>(&document))
+    {
+        throw std::runtime_error("Only DOCUMENT_V3 can be converted to string.");
+    }
+    else if (const auto* document_v3 = std::get_if<DOCUMENT_V3>(&document))
+    {
+        VFIConfigurationFileYaml::Impl impl;
+        impl._write_v3(*document_v3, content);
+    }
+    else
+    {
+        throw std::runtime_error("Unknown document type.");
+    }
+    return content.str();
 }
+}
+

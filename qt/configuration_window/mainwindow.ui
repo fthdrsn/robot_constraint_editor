@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1072</width>
+    <width>968</width>
     <height>1080</height>
    </rect>
   </property>
@@ -14,7 +14,7 @@
    <string>Robot Constraint Editor </string>
   </property>
   <widget class="QWidget" name="centralwidget">
-   <layout class="QVBoxLayout" name="verticalLayout">
+   <layout class="QVBoxLayout" name="verticalLayout" stretch="0,1">
     <item>
      <widget class="QLabel" name="constraint_file_label">
       <property name="text">
@@ -29,46 +29,73 @@
      </widget>
     </item>
     <item>
-     <widget class="QGroupBox" name="vfi_group_panel_GroupBox">
-      <property name="title">
-       <string>VFI Group Panel</string>
+     <widget class="QSplitter" name="main_splitter">
+      <property name="orientation">
+       <enum>Qt::Horizontal</enum>
       </property>
-      <layout class="QGridLayout" name="vfiGroupPanelGridLayout">
-       <item row="0" column="0">
-        <widget class="QWidget" name="entities_QWidget" native="true">
-         <layout class="QVBoxLayout" name="entitiesVerticalLayout">
-          <property name="spacing">
-           <number>4</number>
+      <widget class="QGroupBox" name="vfi_group_panel_GroupBox">
+       <property name="title">
+        <string>VFI Group Panel</string>
+       </property>
+       <layout class="QGridLayout" name="vfiGroupPanelGridLayout">
+        <item row="0" column="0">
+         <widget class="QWidget" name="entities_QWidget" native="true">
+          <layout class="QVBoxLayout" name="entitiesVerticalLayout">
+           <property name="spacing">
+            <number>4</number>
+           </property>
+           <property name="leftMargin">
+            <number>0</number>
+           </property>
+           <property name="topMargin">
+            <number>0</number>
+           </property>
+           <property name="rightMargin">
+            <number>0</number>
+           </property>
+           <property name="bottomMargin">
+            <number>0</number>
+           </property>
+          </layout>
+         </widget>
+        </item>
+        <item row="1" column="0">
+         <spacer name="horizontalSpacer">
+          <property name="orientation">
+           <enum>Qt::Horizontal</enum>
           </property>
-          <property name="leftMargin">
-           <number>0</number>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>40</width>
+            <height>20</height>
+           </size>
           </property>
-          <property name="topMargin">
-           <number>0</number>
-          </property>
-          <property name="rightMargin">
-           <number>0</number>
-          </property>
-          <property name="bottomMargin">
-           <number>0</number>
-          </property>
-         </layout>
-        </widget>
-       </item>
-       <item row="0" column="1">
-        <spacer name="horizontalSpacer">
-         <property name="orientation">
-          <enum>Qt::Horizontal</enum>
-         </property>
-         <property name="sizeHint" stdset="0">
-          <size>
-           <width>40</width>
-           <height>20</height>
-          </size>
-         </property>
-        </spacer>
-       </item>
-      </layout>
+         </spacer>
+        </item>
+        <item row="0" column="2">
+         <widget class="QWidget" name="vfi_group_buttonsQWidget" native="true">
+          <layout class="QVBoxLayout" name="verticalLayout_2">
+           <item>
+            <widget class="QPushButton" name="yaml_toggle_QPushButton">
+             <property name="text">
+              <string/>
+             </property>
+             <property name="checkable">
+              <bool>true</bool>
+             </property>
+             <property name="checked">
+              <bool>false</bool>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item row="0" column="1">
+         <widget class="QWidget" name="constaint_QWidget" native="true"/>
+        </item>
+       </layout>
+      </widget>
      </widget>
     </item>
    </layout>
@@ -91,7 +118,7 @@
   </widget>
   <action name="open_file_action">
    <property name="icon">
-    <iconset theme="QIcon::ThemeIcon::DocumentOpen">
+    <iconset>
      <normaloff>.</normaloff>.</iconset>
    </property>
    <property name="text">

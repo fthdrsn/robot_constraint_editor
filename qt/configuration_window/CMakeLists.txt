@@ -56,6 +56,9 @@ set(PROJECT_SOURCES
         constraint_add_dialog.ui
         gui_utils.cpp
         gui_utils.h
+        yaml_form.h
+        yaml_form.cpp
+        yaml_form.ui
         resources.qrc   
 )
 

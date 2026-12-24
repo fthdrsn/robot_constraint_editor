@@ -34,6 +34,7 @@
 #include "robot_entity_panel.h"
 #include "environment_entity_panel.h"
 #include "constraint_panel.h"
+#include "yaml_form.h"
 #include <QPointer>
 #include <iostream>
 #include <QMessageBox>
@@ -63,6 +64,7 @@ public slots:
     void file_open_value_returned_from_dialog(QString file_path);
 private slots:
     void open_file_action_triggered();
+    void yaml_toggle_pushButton_clicked();
     
     
 private:
@@ -74,6 +76,7 @@ private:
     RobotEntityPanel* robot_entity_panel_;
     EnvironmentEntityPanel* environment_entity_panel_;
     ConstraintPanel* constraint_panel_;
+    YamlTextForm* yaml_form_;
     
     void _connect_signal_to_slots(); //Connects the signals to their corresponding slots.
 

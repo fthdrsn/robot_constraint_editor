@@ -812,4 +812,16 @@ const VFIConfigurationFile::DataV3* RobotConstraintEditor::find_constraint(const
 {
     return impl_->_find_vfi(tag);
 }
+
+/**
+ * @brief RobotConstraintEditor::get_document_as_string returns the version 3 document as a string.
+ * @return The document as a string.
+ */
+std::string RobotConstraintEditor::get_document_as_string() const
+{
+    impl_->_check_version(3, "get_document_as_string");
+    if (!impl_->interface_)
+        throw std::runtime_error("The VFIConfigurationFile pointer is undefined!");
+    return impl_->interface_->document_to_string(impl_->document_v3_);
+}
 }
