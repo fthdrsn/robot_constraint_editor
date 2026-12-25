@@ -88,7 +88,7 @@ void RobotEntityInfoForm::clear()
 {
     ui->robot_entity_name_lineEdit->clear();
     ui->robot_entity_robot_index_spinBox->setValue(1);
-    ui->robot_entity_joint_index_spinBox->setValue(0);
+    ui->robot_entity_joint_index_spinBox->setValue(1);
     pose_data_form_->clear();
     ui->robot_entity_attached_direction_comboBox->setCurrentIndex(0);
 }

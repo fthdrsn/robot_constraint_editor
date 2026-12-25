@@ -30,6 +30,9 @@
 #include <QRegularExpression>
 #include <QTextCharFormat>
 #include <QTextDocument>
+#include <QTemporaryFile>
+#include <QDir>
+#include <memory>
 
 
 namespace {
@@ -85,6 +88,7 @@ YamlTextForm::YamlTextForm(RobotConstraintEditor& rce, QWidget *parent)
 {
     ui->setupUi(this);
     new YamlHighlighter(ui->text_yaml_QPlainTextEdit->document());
+    ui->text_yaml_QPlainTextEdit->setReadOnly(true);
     _connect_signal_to_slots();
 }
 
@@ -96,7 +100,7 @@ YamlTextForm::~YamlTextForm()
     delete ui;
 }
 
-void YamlTextForm::initialize_yaml_text_form()
+void YamlTextForm::fill_yaml_text_form()
 {  
     //QString yaml_string = QString::fromStdString(rce_.get_document_as_string());
 
@@ -113,29 +117,70 @@ void YamlTextForm::_connect_signal_to_slots()
 {
     
     QObject::connect(ui->apply_yaml_QPushButton, &QPushButton::clicked, this, &YamlTextForm::apply_yaml_button_clicked);
+    QObject::connect(ui->yaml_enable_checkBox, &QCheckBox::toggled, this, &YamlTextForm::yaml_enable_toggled);
 
 }
 
 void YamlTextForm::apply_yaml_button_clicked()
 {
     //Triggered when user clicks the apply YAML button
-    //reload_data_inside(QString::fromStdString(robot_entity.name)); //Refreshes the robot entity panel with the data from the newly loaded file
-    emit document_changed(); //Emit signal to notify that the document has changed
+    // Write the edited text to a temporary file.
+    //    The XXXXXX is replaced by random characters, giving a unique name;
+    //    the .yaml ending keeps the file recognisable as YAML.
+    QTemporaryFile temp_file(QDir::tempPath() + "/vfi_apply_XXXXXX.yaml");
+    if (!temp_file.open()) {
+        QMessageBox::critical(
+            this,
+            "Configuration Error",
+            "Could not create a temporary file."
+        );
+        return;
+    }
+    temp_file.write(ui->text_yaml_QPlainTextEdit->toPlainText().toUtf8());
+    temp_file.close();   // closes our handle, but the file stays on disk until temp_file is destroyed
+
+    const std::string path = temp_file.fileName().toStdString();
+
+    try {
+        //    If anything is wrong, only these two objects are affected; rce_ is untouched.
+        auto test_yaml = std::make_shared<VFIConfigurationFileYaml>();
+        RobotConstraintEditor test_editor(test_yaml);
+        test_editor.load_data(path);
+        test_editor.validate();
+        // The text is valid: load it into the real editor.
+        rce_.load_data(path);
+        emit document_changed();   // all panels reload from the new document
+
+    }
+    catch (const std::exception& e) {
+          QMessageBox::critical(
+                this,
+                "Configuration Error",
+                QString::fromStdString(e.what())
+            );
+        return;   // the user's text stays in the editor, so they can fix it
+    }
+
+    
+}
+    
+void YamlTextForm::yaml_enable_toggled(bool checked)
+{
+    //Triggered when user toggles the enable checkbox for robot entity
+    if (checked)
+    {
+        ui->text_yaml_QPlainTextEdit->setReadOnly(false);
+    }
+    else
+    {
+        ui->text_yaml_QPlainTextEdit->setReadOnly(true);
+    }
 }
 
-void YamlTextForm::reload_data_inside(const QString& entity_name_to_reload)
-{   
-
-    QStringList entity_names= {"Select a robot entity"};
-    // entity_names.append(gui_utils::vec_to_qstringlist(rce_.get_robot_entity_names()));
-    // gui_utils::set_combobox_items(ui->robot_entity_comboBox, entity_names, entity_name_to_reload);
-    // RobotEntityPanel::robot_entity_comboBox_changed(ui->robot_entity_comboBox->currentText());
-
-}
 void YamlTextForm::reload_data()
 {   
     //Reload the data inside the yaml text form
-    initialize_yaml_text_form(); //Refreshes the yaml text form with the data from the newly loaded file
+    fill_yaml_text_form(); //Refreshes the yaml text form with the data from the newly loaded file
 }
 
 

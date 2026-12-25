@@ -112,16 +112,13 @@ void ConstraintPanel::reload_data()
 
 void ConstraintPanel::constraint_replace_button_clicked()
 {
-
-    try{
-        VFIConfigurationFile::DataV3 constraint_data = constraint_info_form_->get_constraint();
+    VFIConfigurationFile::DataV3 constraint_data = constraint_info_form_->get_constraint();
         //Triggered when user clicks the replace button for constraint
-        QString constraint_tag = ui->constraint_comboBox->currentText();
+    QString constraint_tag = ui->constraint_comboBox->currentText();
+    const auto backup = rce_.get_document();   // a copy of the current state
+    try{
         rce_.replace_data(constraint_tag.toStdString(), constraint_data);
-        std::string updated_tag = std::visit([](const auto& arg) { return arg.tag; }, constraint_data);
-        reload_data_inside(QString::fromStdString(updated_tag)); //Refreshes the config file and updates the GUI fields accordingly
-        emit document_changed(); //Emit signal to notify that the document has changed
-
+        rce_.validate();                       // check the result
     }
     catch(const std::exception& e){
     QMessageBox::critical(
@@ -129,8 +126,13 @@ void ConstraintPanel::constraint_replace_button_clicked()
         "Configuration Error",
         QString::fromStdString(e.what())
     );
-    reload_data_inside(ui->constraint_comboBox->currentText());
-}
+    rce_.set_document(backup);             // undo: put the old document back
+    reload_data_inside(constraint_tag); //Refreshes the config file and updates the GUI fields accordingly
+    return;}
+
+std::string updated_tag = std::visit([](const auto& arg) { return arg.tag; }, constraint_data);
+reload_data_inside(QString::fromStdString(updated_tag)); //Refreshes the config file and updates the GUI fields accordingly
+emit document_changed(); //Emit signal to notify that the document has changed
     
 }
 void ConstraintPanel::constraint_delete_button_clicked()
@@ -172,11 +174,13 @@ void ConstraintPanel::init_constraint_panel()
 void ConstraintPanel::constraint_add_button_clicked()
 {
     //Triggered when user clicks the add button for constraint
+    const auto backup = rce_.get_document();   // a copy of the current state
     AddConstraintDialog dialog(rce_, this);
     if (dialog.exec() == QDialog::Accepted) {
         try {
             VFIConfigurationFile::DataV3 new_constraint = dialog.get_constraint_data();
             rce_.add_data(new_constraint);
+            rce_.validate();                       // check the result
             std::string new_tag = std::visit([](const auto& arg) { return arg.tag; }, new_constraint);
             reload_data_inside(QString::fromStdString(new_tag)); //Refreshes the config file and updates the GUI fields accordingly
             emit document_changed(); //Emit signal to notify that the document has changed
@@ -186,6 +190,7 @@ void ConstraintPanel::constraint_add_button_clicked()
                 "Configuration Error",
                 QString::fromStdString(e.what())
             );
+            rce_.set_document(backup);             // undo: put the old document back
         }
     }
 }

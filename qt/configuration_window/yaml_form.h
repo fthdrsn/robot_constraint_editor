@@ -29,7 +29,7 @@
 #include <QMessageBox>
 #include "gui_utils.h"
 #include <dqrobotics_extensions/robot_constraint_editor/robot_constraint_editor.hpp>
-
+#include <dqrobotics_extensions/robot_constraint_editor/vfi_configuration_file_yaml.hpp>
 QT_BEGIN_NAMESPACE
 using namespace DQ_robotics_extensions;
 namespace Ui {
@@ -51,6 +51,7 @@ private slots:
 
 public slots:
     void reload_data(); //Refreshes the config file and updates the GUI fields accordingly
+    void yaml_enable_toggled(bool checked); //Triggered when user toggles the enable checkbox for robot entity
 
 signals:
     void document_changed();
@@ -60,9 +61,8 @@ private:
     RobotConstraintEditor& rce_;
    
 
-    void initialize_yaml_text_form(); //Initializes the yaml text form with the current data of the config file
+    void fill_yaml_text_form(); //Fills the yaml text form with the current data of the config file
     void _connect_signal_to_slots();
-    void reload_data_inside(const QString& entity_name_to_reload);
 
 };
 

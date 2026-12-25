@@ -48,8 +48,12 @@ public:
     VFIConfigurationFile::POSE get_pose_data() const;
     static VFIConfigurationFile::POSE get_default_pose_data();
     void clear();
+
+private slots:
+    void quaternion_radioButton_toggled(bool checked);
  
 private:
     Ui::PoseDataForm *ui;
+    void _connect_signal_to_slots();
 };
 

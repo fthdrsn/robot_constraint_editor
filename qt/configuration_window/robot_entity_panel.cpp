@@ -109,21 +109,26 @@ void RobotEntityPanel::robot_entity_replace_button_clicked()
     //Create a new robot entity object and fill it with the data from the GUI fields
     VFIConfigurationFile::ROBOT_ENTITY robot_entity= robot_entity_info_form_->get_entity_data();
   
-    // Use the rce_ to update the robot entity in the document
+    // First create a backup of the current document in case validation fails
+    const auto backup = rce_.get_document();
     try{
-
+    // Replace the robot entity in the document with the new data
+    // Validate the document after replacing the robot entity
     rce_.replace_robot_entity(entity_name.toStdString(), robot_entity);
-
+    rce_.validate(); // Validate the document after replacing the robot entity
     }
     catch(const std::exception& e){
-       QMessageBox::critical(
+        QMessageBox::critical(
             this,
             "Configuration Error",
             QString::fromStdString(e.what())
         );
+        // Restore the backup if validation fails
+        rce_.set_document(backup);
         reload_data_inside(entity_name); //Refreshes the robot entity panel with the data from the newly loaded file
         return;
     }
+
     reload_data_inside(QString::fromStdString(robot_entity.name)); //Refreshes the robot entity panel with the data from the newly loaded file
     emit document_changed(); //Emit signal to notify that the document has changed
 }
@@ -177,17 +182,20 @@ void RobotEntityPanel::reload_data()
 
 void RobotEntityPanel::robot_entity_add_button_clicked(){
     
+    auto backup = rce_.get_document();   // a copy of the current state
     AddRobotEntityDialog dialog(this);
     while (dialog.exec() == QDialog::Accepted) {
         try {
             const auto new_entity = dialog.get_entity_data();
             rce_.add_robot_entity(new_entity);
+            rce_.validate();                       // check the result
             reload_data_inside(QString::fromStdString(new_entity.name));
             emit document_changed();
             return;                       // success: leave the loop and the function
         }
         catch (const std::exception& e) {
             QMessageBox::critical(this, "Configuration Error", QString::fromStdString(e.what()));
+            rce_.set_document(backup);             // undo: put the old document back
             // no return: the loop calls exec() again, and the dialog still holds the user's values
         }
     }

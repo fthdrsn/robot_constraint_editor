@@ -108,10 +108,10 @@ void EnvironmentEntityPanel::environment_entity_replace_button_clicked()
     VFIConfigurationFile::ENVIRONMENT_ENTITY environment_entity= environment_entity_info_form_->get_entity_data();
   
     // Use the rce_ to update the robot entity in the document
+    const auto backup = rce_.get_document();   // a copy of the current state                      // check the result
     try{
-
     rce_.replace_environment_entity(entity_name.toStdString(), environment_entity);
-
+    rce_.validate();                       // check the result
     }
     catch(const std::exception& e){
        QMessageBox::critical(
@@ -119,6 +119,7 @@ void EnvironmentEntityPanel::environment_entity_replace_button_clicked()
             "Configuration Error",
             QString::fromStdString(e.what())
         );
+        rce_.set_document(backup);            
         reload_data_inside(entity_name); //Refreshes the robot entity panel with the data from the newly loaded file
         return;
     }
@@ -175,18 +176,20 @@ void EnvironmentEntityPanel::reload_data()
 }
 
 void EnvironmentEntityPanel::environment_entity_add_button_clicked(){
-    
+    const auto backup = rce_.get_document();   // a copy of the current state
     AddEnvironmentEntityDialog dialog(this);
     while (dialog.exec() == QDialog::Accepted) {
         try {
             const auto new_entity = dialog.get_entity_data();
             rce_.add_environment_entity(new_entity);
+            rce_.validate();                       // check the result
             reload_data_inside(QString::fromStdString(new_entity.name));
             emit document_changed();
             return;                
         }
         catch (const std::exception& e) {
             QMessageBox::critical(this, "Configuration Error", QString::fromStdString(e.what()));
+            rce_.set_document(backup);             // undo: put the old document back
             
         }
     }
